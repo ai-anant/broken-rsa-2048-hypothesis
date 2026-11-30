@@ -11,7 +11,7 @@ adversary can forge RSA-2048 signatures tomorrow. Everything signed by an RSA-20
 key becomes forgeable without breaking any other primitive. This repository measures
 the blast radius, on a schedule, from public data.
 
-> Status: **v1 — measurement harness + first snapshot in progress.**
+> Status: **v1 — harness + first snapshot (2026-11-30).**
 > The CA analysis refreshes every 3 days (`scripts/refresh.sh`, incremental) and commits
 > its data. Numbers reported here are always traceable to a commit and a timestamp.
 
