@@ -12,8 +12,8 @@ key becomes forgeable without breaking any other primitive. This repository meas
 the blast radius, on a schedule, from public data.
 
 > Status: **v1 — measurement harness + first snapshot in progress.**
-> The CA analysis runs every 3 days via GitHub Actions and commits its data.
-> Numbers reported here are always traceable to a commit and a timestamp.
+> The CA analysis refreshes every 3 days (`scripts/refresh.sh`, incremental) and commits
+> its data. Numbers reported here are always traceable to a commit and a timestamp.
 
 ---
 
@@ -39,6 +39,7 @@ ca-analysis/          Certificate Authority exposure
   ct_volume.py          resolve each CA to crt.sh, count unexpired issued certs
   data/                 committed snapshots: inventory + CT volume
   reports/              generated markdown tables
+  ci/github-workflow.yml  ready-to-enable scheduled Action (see Scheduling)
 
 credential-audit/     Credential exposure outside the CA system
   audit_ssh.py          private keys, authorized_keys, known_hosts, sshd_config
@@ -46,8 +47,8 @@ credential-audit/     Credential exposure outside the CA system
   audit_oauth.py        opaque + JWT bearer tokens, OIDC provider metadata
   audit_x509.py         live TLS chains, every link in the chain
 
+scripts/refresh.sh    inventory + measure what is due + commit (the scheduled entrypoint)
 reports/              cross-cutting generated reports
-.github/workflows/    scheduled CA analysis (every 3 days)
 ```
 
 ## Quick start
@@ -90,6 +91,20 @@ and exit non-zero when something at or above `--fail-on` (default `high`) is fou
 Details and limits: [METHODOLOGY.md](METHODOLOGY.md). The honest caveat is that this
 counts **direct** issuance — the leaves and intermediates signed by the CA itself —
 so for a root it is a **lower bound** on subtree exposure.
+
+## Scheduling
+
+The measurement is incremental, so a run measures only what is stale:
+
+```bash
+CA_LIMIT=8 scripts/refresh.sh      # inventory + up to 8 stale CAs + commit
+```
+
+Every 3 days is the intended cadence: 20 affected CAs, 8 per run, covering the whole
+bundle in about a week while never re-querying anything measured in the last 72 hours.
+A ready-made GitHub Action lives in `ca-analysis/ci/github-workflow.yml`; it is not in
+`.github/workflows/` because the token that created this repository lacks the `workflow`
+OAuth scope. Move it into place after `gh auth refresh -s workflow`.
 
 ## What this repo is not
 
