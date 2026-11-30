@@ -66,6 +66,8 @@ def main() -> int:
         "",
         f"- CAs measured: **{len(ok)}/{len(affected)}**"
         + (f" (+{len(unresolved)} unresolved)" if unresolved else ""),
+        f"- Subtree walk completed for **{sum(1 for v in ok.values() if 'children' in v)}/{len(ok)}** measured CAs"
+        + (" — the rest still show direct-only counts, so the totals below are partial." if any('children' not in v for v in ok.values()) else ""),
         f"- Certificates signed *directly* by those CAs: **{total_direct:,}**",
         f"- Certificates signed by their child CAs (the issuing intermediates): "
         f"**{total_subtree - total_direct:,}**",
