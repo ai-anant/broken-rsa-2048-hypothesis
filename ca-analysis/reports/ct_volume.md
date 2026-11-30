@@ -1,6 +1,6 @@
 # Unexpired certificates behind RSA ≤2048 CAs
 
-Generated 2026-11-30T08:43:22+00:00 · source bundle `427c064216761a1e…` · 18/20 CAs measured
+Generated 2026-11-30T22:30:33+00:00 · source bundle `427c064216761a1e…` · 18/20 CAs measured
 
 `direct` = certificates the CA signed itself (for a root: mostly intermediates).
 `subtree` = direct + everything its child CAs signed (one level down).
