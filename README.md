@@ -92,6 +92,26 @@ Details and limits: [METHODOLOGY.md](METHODOLOGY.md). The honest caveat is that 
 counts **direct** issuance — the leaves and intermediates signed by the CA itself —
 so for a root it is a **lower bound** on subtree exposure.
 
+## First snapshot (2026-11-30)
+
+Measured from `https://curl.se/ca/cacert.pem` (bundle `427c064216761a1e…`):
+
+- **118** unique CA certificates: **20 RSA-2048**, 59 RSA-4096, 39 EC
+- **18 of 20** RSA-2048 roots resolved and verified against crt.sh
+- **608** unexpired certificates issued directly by those roots
+- **1,024** expired certificates behind the same roots — excluded, since no client accepts them
+
+Largest: DigiCert Assured ID Root G2 (153 unexpired, crt.sh CA 5651), GlobalSign R3 (99),
+DigiCert Global Root G2 (89). Two roots (`SECOM RootCA2`, `NetLock Arany`) had no crt.sh
+CA record that matched their key, and are reported as unresolved rather than guessed.
+
+At the endpoint level the hypothesis bites immediately: `www.paypal.com` serves an
+RSA-2048 leaf under an RSA-2048 intermediate, and Google's OIDC provider signs `RS256`
+ID tokens with RSA-2048 keys.
+
+Full tables: [reports/summary.md](reports/summary.md) and
+[ca-analysis/reports/ct_volume.md](ca-analysis/reports/ct_volume.md).
+
 ## Scheduling
 
 The measurement is incremental, so a run measures only what is stale:
