@@ -1,6 +1,6 @@
 # First-snapshot summary
 
-Generated 2026-11-30 06:51 UTC from `https://curl.se/ca/cacert.pem` (bundle `427c064216761a1e…`).
+Generated 2026-11-30 06:52 UTC from `https://curl.se/ca/cacert.pem` (bundle `427c064216761a1e…`).
 
 ## What curl trusts
 

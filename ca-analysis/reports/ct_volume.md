@@ -1,6 +1,6 @@
 # Unexpired certificates issued by RSA ≤2048 CAs
 
-Generated 2026-11-30T06:51:48+00:00 · source bundle `427c064216761a1e…` · 18/20 CAs measured
+Generated 2026-11-30T06:52:09+00:00 · source bundle `427c064216761a1e…` · 18/20 CAs measured
 
 | CA | key | CA ID | unexpired certs | expired | total |
 |----|-----|-------|----------------:|--------:|------:|

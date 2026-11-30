@@ -475,7 +475,7 @@
       "unexpired_total": 7
     }
   },
-  "generated_at": "2026-11-30T06:51:48+00:00",
+  "generated_at": "2026-11-30T06:52:09+00:00",
   "schema": "ct-volume/v1",
   "source_bundle_sha256": "427c064216761a1e72a8b30f0d954d08cb6e4435a82091fb865afd20c8497285",
   "threshold_bits": 2048
