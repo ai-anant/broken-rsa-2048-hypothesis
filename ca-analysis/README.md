@@ -14,6 +14,13 @@ no client will accept.
 cd ca-analysis
 python ca_inventory.py --source curl          # writes data/ca_inventory.json
 python ct_volume.py --limit 5                 # writes data/ct_volume.json + reports/ct_volume.md
+python summarize.py                           # writes reports/summary.md
+```
+
+Or run the whole cycle (inventory → measure what is due → summarise → commit):
+
+```bash
+CA_LIMIT=8 ../scripts/refresh.sh
 ```
 
 `--source curl` fetches `https://curl.se/ca/cacert.pem` (what curl ships).

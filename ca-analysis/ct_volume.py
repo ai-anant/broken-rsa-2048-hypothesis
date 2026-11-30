@@ -58,6 +58,7 @@ def now() -> str:
 
 
 def clean(s: str) -> str:
+    s = re.sub(r"<\s*br\s*/?\s*>", "\n", s, flags=re.I)
     return html.unescape(re.sub(r"<[^>]+>", " ", s.replace("&nbsp;", " "))).replace("\xa0", " ")
 
 
@@ -113,8 +114,21 @@ class CrtSh:
         return 0, last_err
 
 
+LONG_TO_SHORT = {
+    "commonName": "CN",
+    "organizationName": "O",
+    "organizationalUnitName": "OU",
+    "countryName": "C",
+    "stateOrProvinceName": "ST",
+    "localityName": "L",
+    "emailAddress": "emailAddress",
+    "serialNumber": "serialNumber",
+}
+
+
 def parse_subject(page: str) -> dict[str, str]:
     """Attributes of the CA whose page this is, from the 'CA Name/Key' cell."""
+    page = page.replace("&nbsp;", " ")
     m = re.search(r"Subject:(.*?)Subject\s*Public\s*Key\s*Info:", page, re.S | re.I)
     if not m:
         return {}
@@ -126,7 +140,7 @@ def parse_subject(page: str) -> dict[str, str]:
             k, v = line.split("=", 1)
             k = k.strip()
             if re.fullmatch(r"[A-Za-z][A-Za-z0-9.]*", k):
-                out[k] = " ".join(v.split())
+                out[LONG_TO_SHORT.get(k, k)] = " ".join(v.split())
     return out
 
 
@@ -289,6 +303,7 @@ def main() -> int:
     ap.add_argument("--limit", type=int, default=0, help="max CAs to measure this run (0 = all due)")
     ap.add_argument("--max-age-hours", type=float, default=72, help="re-measure a CA only if older than this")
     ap.add_argument("--refresh", action="store_true", help="ignore HTTP cache and stored results")
+    ap.add_argument("--recheck", action="store_true", help="re-process every in-scope CA but keep the HTTP cache")
     ap.add_argument("--delay", type=float, default=2.0, help="seconds between crt.sh requests")
     ap.add_argument("--timeout", type=int, default=120)
     ap.add_argument("--retries", type=int, default=4)
@@ -312,7 +327,7 @@ def main() -> int:
             return 1e9
         return (datetime.now(timezone.utc) - datetime.fromisoformat(ts)).total_seconds() / 3600
 
-    due = [c for c in pool if args.refresh or age_hours(store["cas"].get(c["sha256"], {})) > args.max_age_hours]
+    due = [c for c in pool if args.refresh or args.recheck or age_hours(store["cas"].get(c["sha256"], {})) > args.max_age_hours]
     if args.limit:
         due = due[: args.limit]
 
