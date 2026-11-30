@@ -78,6 +78,12 @@ class CrtSh:
         self.requests_made = 0
         self.cache_hits = 0
 
+    def soft(self) -> "CrtSh":
+        """A cheaper client for the child-CA fan-out: fail fast, accept partial data."""
+        c = CrtSh(self.cache, self.delay, min(self.timeout, 60), 2, self.ttl / 3600, self.refresh)
+        c.session = self.session
+        return c
+
     def _paths(self, url: str) -> tuple[Path, Path]:
         key = hashlib.sha1(url.encode()).hexdigest()
         return self.cache / f"{key}.body", self.cache / f"{key}.meta.json"
@@ -180,8 +186,9 @@ def measure_children(client: CrtSh, parent_page: str, max_children: int) -> tupl
     """Population counts for each child CA: this is where leaf issuance actually happens."""
     all_kids = parse_child_cas(parent_page)
     kids = all_kids[:max_children]
+    soft = client.soft()
     for kid in kids:
-        st, page = client.get(f"{BASE}?caid={kid['caid']}")
+        st, page = soft.get(f"{BASE}?caid={kid['caid']}")
         if st != 200:
             kid["status"] = "error"
             continue
@@ -282,6 +289,7 @@ def resolve(client: CrtSh, ca: dict, log, subtree: bool = True, max_children: in
                 result["children_found"] = found
                 result["children_truncated"] = found > len(kids)
                 result["children_total"] = sum(k.get("unexpired", 0) for k in kids if k.get("status") == "ok")
+                result["children_failed"] = sum(1 for k in kids if k.get("status") == "error")
                 result["unexpired_subtree"] = total + result["children_total"]
             return result
 
