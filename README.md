@@ -1,2 +1,103 @@
 # broken-rsa-2048-hypothesis
-What breaks if RSA-2048 falls? A measured, falsifiable inventory of CA and credential dependence on 2048-bit RSA.
+
+**What actually breaks if RSA-2048 falls?**
+
+Not a thought experiment about factoring. A measurement: which parts of the public
+key infrastructure we all rely on today still have a 2048-bit RSA key in the trust
+path, and how much is still valid behind it.
+
+The premise is deliberately pessimistic: assume a cryptographically relevant
+adversary can forge RSA-2048 signatures tomorrow. Everything signed by an RSA-2048
+key becomes forgeable without breaking any other primitive. This repository measures
+the blast radius, on a schedule, from public data.
+
+> Status: **v1 — measurement harness + first snapshot in progress.**
+> The CA analysis runs every 3 days via GitHub Actions and commits its data.
+> Numbers reported here are always traceable to a commit and a timestamp.
+
+---
+
+## The hypothesis
+
+Three falsifiable claims, spelled out in [HYPOTHESIS.md](HYPOTHESIS.md):
+
+| # | Claim | Falsified if |
+|---|-------|--------------|
+| H1 | A non-trivial share of CAs in curl's trust store still use RSA ≤2048 | the share is ~0% |
+| H2 | Those CAs still have live, unexpired certificates in circulation | direct issuance count is ~0 |
+| H3 | The exposure is concentrated in intermediates, not roots | roots dominate the count |
+| H4 | The same weakness is present in SSH keys, JWT/OAuth signing keys and TLS chains | audits find ~nothing |
+
+This repo is set up to *disprove* those claims, not to confirm them. If the data
+says the risk is small, that is the finding.
+
+## Repository layout
+
+```
+ca-analysis/          Certificate Authority exposure
+  ca_inventory.py       parse curl's CA bundle -> key algorithm / size / validity
+  ct_volume.py          resolve each CA to crt.sh, count unexpired issued certs
+  data/                 committed snapshots: inventory + CT volume
+  reports/              generated markdown tables
+
+credential-audit/     Credential exposure outside the CA system
+  audit_ssh.py          private keys, authorized_keys, known_hosts, sshd_config
+  audit_jwt.py          JWT algorithms and signing-key sizes (JWKS / PEM)
+  audit_oauth.py        opaque + JWT bearer tokens, OIDC provider metadata
+  audit_x509.py         live TLS chains, every link in the chain
+
+reports/              cross-cutting generated reports
+.github/workflows/    scheduled CA analysis (every 3 days)
+```
+
+## Quick start
+
+```bash
+python3 -m venv .venv && . .venv/bin/activate
+pip install -r requirements.txt
+
+# 1. what does curl trust, and which of it is RSA-2048?
+cd ca-analysis
+python ca_inventory.py --source curl
+
+# 2. how much is still valid behind those CAs? (slow: crt.sh is a free service)
+python ct_volume.py --limit 5 --md reports/ct_volume.md
+
+# 3. the same question for credentials
+cd ../credential-audit
+python audit_ssh.py --path ~/.ssh --path /etc/ssh --sshd-config /etc/ssh/sshd_config
+python audit_x509.py --host example.com --host github.com
+python audit_jwt.py --token "$TOKEN" --jwks https://issuer.example.com/jwks
+python audit_oauth.py --issuer https://issuer.example.com
+```
+
+All scripts print human-readable output by default, `--json` for machine output,
+and exit non-zero when something at or above `--fail-on` (default `high`) is found.
+
+## How the CA measurement works
+
+1. **Inventory.** Every certificate in curl's bundle (`https://curl.se/ca/cacert.pem`)
+   is parsed: subject, key algorithm, key size, validity, signature hash.
+2. **Resolve.** crt.sh has no "certs issued by this CA" API, so each CA is mapped to
+   its crt.sh CA ID by searching for its name, reading the CA ID that crt.sh assigns
+   to the certificate itself, and then **verifying** that the CA page's subject DN,
+   key algorithm and key size match the local certificate. Unverified matches are
+   reported as `unresolved`, not silently accepted.
+3. **Count.** crt.sh's Population table gives unexpired / expired / total certificate
+   counts for that CA as issuer. Expired certificates are excluded everywhere: an
+   attacker gains nothing from a certificate that no client will accept.
+
+Details and limits: [METHODOLOGY.md](METHODOLOGY.md). The honest caveat is that this
+counts **direct** issuance — the leaves and intermediates signed by the CA itself —
+so for a root it is a **lower bound** on subtree exposure.
+
+## What this repo is not
+
+- Not a claim that RSA-2048 is broken. It is not.
+- Not a scanner of anyone's private infrastructure.
+- Not a vulnerability disclosure. Every input is public: the Mozilla/curl CA bundle,
+  Certificate Transparency logs, and endpoints you point it at.
+
+## License
+
+MIT.

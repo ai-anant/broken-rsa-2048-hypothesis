@@ -1,0 +1,83 @@
+name: CA analysis
+
+# Every 3 days. The run is incremental: CAs measured within the last 72h are skipped,
+# so a run that hits the job budget simply continues from where it stopped next time.
+on:
+  schedule:
+    - cron: "0 4 */3 * *"
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: "Max CAs to measure this run (0 = all due)"
+        required: false
+        default: "0"
+      refresh:
+        description: "Ignore cached crt.sh responses and stored results"
+        type: boolean
+        required: false
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ca-analysis
+  cancel-in-progress: false
+
+jobs:
+  measure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Inventory curl's CA bundle
+        working-directory: ca-analysis
+        run: python ca_inventory.py --source curl
+
+      - name: Measure unexpired certificates per CA (crt.sh)
+        working-directory: ca-analysis
+        env:
+          LIMIT: ${{ inputs.limit || '0' }}
+          REFRESH: ${{ inputs.refresh }}
+        run: |
+          args="--limit ${LIMIT}"
+          if [ "${REFRESH}" = "true" ]; then args="$args --refresh"; fi
+          python ct_volume.py $args
+
+      - name: Record coverage
+        run: |
+          echo "### CA analysis" >> $GITHUB_STEP_SUMMARY
+          cat ca-analysis/reports/ct_volume.md >> $GITHUB_STEP_SUMMARY || true
+
+      - name: Commit data
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ca-analysis/data ca-analysis/reports reports || true
+          if git diff --cached --quiet; then
+            echo "no changes"
+          else
+            git commit -m "data: CA snapshot $(date -u +%Y-%m-%dT%H:%MZ)"
+            git push
+          fi
+
+      - name: Upload artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ca-analysis-${{ github.run_id }}
+          path: |
+            ca-analysis/data
+            ca-analysis/reports
+          retention-days: 90
