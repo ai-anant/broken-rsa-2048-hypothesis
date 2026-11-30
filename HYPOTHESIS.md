@@ -46,19 +46,21 @@ sub-CA keeps issuing. Expiry cleans up old leaves but not the intermediates.
 **Claim.** For any given root, the number of unexpired certificates directly issued
 by the root is much smaller than the number reachable through its intermediates.
 
-**Measurement.** Direct counts from `ct_volume.py` (roots sign few leaves) compared
-with intermediate counts from the same method, plus the chain-depth distribution from
-`audit_x509.py`.
+**Measurement.** Roots sign intermediates, intermediates sign leaves, so for every
+measured root `ct_volume.py` also walks one level down: crt.sh lists the CA's **Child
+CAs**, and each child's unexpired count is added. `subtree = direct + Σ(children)`.
 
-**Falsified if.** Roots are found to directly sign a volume comparable to their
-intermediates, or if intermediates in the sample are overwhelmingly RSA ≥3072.
+**Falsified if.** The subtree/direct ratio is close to 1 — i.e. roots sign leaves
+themselves, or their children issue at the same rate as the root.
 
 **Why it matters.** It changes remediation: rotating a root is a decade-long program;
 rotating an intermediate is a 90-day one. If the risk lives in intermediates, the fix
 is cheaper than it looks.
 
-**Status.** Partially measured. v1 reports direct issuance only; subtree enumeration
-needs chain walking over CT data and is tracked as future work (see METHODOLOGY).
+**Status.** Measured, one level deep. Amazon Root CA 1 signs 40 certificates directly;
+its child Amazon RSA 2048 M01 alone carries 6.6M unexpired certificates — a ratio of
+~165,000:1. Depth-2 (sub-CAs below an intermediate) is not walked, so every subtree
+figure is a lower bound.
 
 ---
 

@@ -42,8 +42,10 @@ def main() -> int:
     measured = vol.get("cas", {})
     ok = {k: v for k, v in measured.items() if v.get("status") == "ok"}
     unresolved = {k: v for k, v in measured.items() if v.get("status") != "ok"}
-    total_unexpired = sum(v.get("unexpired_total", 0) for v in ok.values())
+    total_direct = sum(v.get("unexpired_total", 0) for v in ok.values())
+    total_subtree = sum(v.get("unexpired_subtree") or v.get("unexpired_total", 0) for v in ok.values())
     total_expired = sum(v.get("expired_certs", 0) for v in ok.values())
+    truncated = sum(1 for v in ok.values() if v.get("children_truncated"))
     counts = inv.get("counts", {})
 
     lines = [
@@ -64,22 +66,28 @@ def main() -> int:
         "",
         f"- CAs measured: **{len(ok)}/{len(affected)}**"
         + (f" (+{len(unresolved)} unresolved)" if unresolved else ""),
-        f"- Unexpired certificates directly issued by measured CAs: **{total_unexpired:,}**",
-        f"- Expired certificates behind the same CAs (excluded from the headline): {total_expired:,}",
+        f"- Certificates signed *directly* by those CAs: **{total_direct:,}**",
+        f"- Certificates signed by their child CAs (the issuing intermediates): "
+        f"**{total_subtree - total_direct:,}**",
+        f"- **Total unexpired certificates reachable through those roots (one level down): {total_subtree:,}**",
+        f"- Expired certificates behind the same CAs (excluded): {total_expired:,}",
         "",
-        "> Direct issuance only. A root that signs 40 intermediates and no leaves reports 40,",
-        "> even if those intermediates sign millions of leaves. Treat the total as a lower bound.",
+        "Roots do not issue end-entity certificates; they issue intermediates, and the",
+        "intermediates issue the leaves. The `subtree` column is the number that matters:",
+        "every leaf under a child CA is forgeable when the root key falls.",
+        "" + (f"> {truncated} CA(s) had more children than `--max-children` allowed; their subtree is a lower bound." if truncated else ""),
         "",
-        "| CA | key | crt.sh CA | unexpired | expired | total |",
-        "|----|-----|-----------|----------:|--------:|------:|",
+        "| CA | key | crt.sh CA | child CAs | direct | subtree |",
+        "|----|-----|-----------|----------:|-------:|--------:|",
     ]
-    for sha, v in sorted(ok.items(), key=lambda kv: kv[1].get("unexpired_total", 0), reverse=True):
+    for sha, v in sorted(ok.items(), key=lambda kv: kv[1].get("unexpired_subtree") or kv[1].get("unexpired_total", 0), reverse=True):
         caid = v.get("caid")
         name = v.get("subject", "?").replace("|", "\\|")
+        kids = v.get("children_found", len(v.get("children", [])))
         lines.append(
             f"| {name} | {v.get('key_algorithm')}-{v.get('key_bits')} | "
-            f"[{caid}](https://crt.sh/?caid={caid}) | {fmt(v.get('unexpired_certs'))} | "
-            f"{fmt(v.get('expired_certs'))} | {fmt(v.get('total_certs'))} |"
+            f"[{caid}](https://crt.sh/?caid={caid}) | {kids} | {fmt(v.get('unexpired_certs'))} | "
+            f"{fmt(v.get('unexpired_subtree') or v.get('unexpired_total'))} |"
         )
 
     pending = [c for c in affected if c["sha256"] not in measured]
@@ -104,7 +112,7 @@ def main() -> int:
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text("\n".join(lines))
     print(f"wrote {out}")
-    print(f"measured {len(ok)}/{len(affected)} · {total_unexpired:,} unexpired certs")
+    print(f"measured {len(ok)}/{len(affected)} · direct {total_direct:,} · subtree {total_subtree:,}")
     return 0
 
 

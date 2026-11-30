@@ -85,12 +85,15 @@ and exit non-zero when something at or above `--fail-on` (default `high`) is fou
    key algorithm and key size match the local certificate. Unverified matches are
    reported as `unresolved`, not silently accepted.
 3. **Count.** crt.sh's Population table gives unexpired / expired / total certificate
-   counts for that CA as issuer. Expired certificates are excluded everywhere: an
-   attacker gains nothing from a certificate that no client will accept.
+   counts for that CA as issuer. Roots issue intermediates rather than leaves, so the
+   script then walks one level down: it reads the CA's **Child CAs** and adds each
+   child's unexpired count. `subtree = direct + Σ(children)`. Expired certificates are
+   excluded at both levels: an attacker gains nothing from a certificate no client
+   will accept.
 
-Details and limits: [METHODOLOGY.md](METHODOLOGY.md). The honest caveat is that this
-counts **direct** issuance — the leaves and intermediates signed by the CA itself —
-so for a root it is a **lower bound** on subtree exposure.
+Details and limits: [METHODOLOGY.md](METHODOLOGY.md). The remaining caveat is depth:
+the subtree is walked one level (root → its child CAs), so numbers for roots with
+deeper trees are lower bounds.
 
 ## First snapshot (2026-11-30)
 

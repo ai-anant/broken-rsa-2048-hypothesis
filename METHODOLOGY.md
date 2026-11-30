@@ -55,20 +55,38 @@ poison the dataset.
 `Population → Certificates → Unexpired` is the number of unexpired certificates for
 which **this CA is the issuer**. It includes precertificates separately.
 
-This is **direct issuance**. It is not the subtree. A root that signs 40 unexpired
-intermediates and no leaves shows 40, even if those intermediates sign millions of
-leaves. For roots the number is therefore a **lower bound** on exposure, and H3 exists
-precisely to state that gap instead of hiding it.
+This is **direct issuance**: certificates the CA signed itself. For a root that is
+mostly intermediates, not leaves, so the direct number alone understates everything
+that hangs below it. The script therefore also walks the tree one level down.
+
+### The subtree pass
+
+A root does not issue end-entity certificates; it issues intermediates, and the
+intermediates issue the leaves. crt.sh's CA page lists the CA's **Child CAs**, so for
+every measured CA the script fetches each child's Population table and sums them:
+
+```
+subtree = direct + Σ(unexpired certificates issued by each child CA)
+```
+
+- One level deep: root → child CA. Grandchildren (root → intermediate → sub-CA) are
+  not walked, so the subtree figure is still a lower bound.
+- Capped by `--max-children` (default 40) and flagged as `children_truncated` when the
+  cap bites.
+- This is where the real numbers live. Amazon Root CA 1 signs 40 certificates directly;
+  one of its children, Amazon RSA 2048 M01, issues 6.6 million unexpired certificates.
 
 ### Exclusions
 
-- **Expired certificates are excluded everywhere.** They have no attacker value:
-  no current client accepts them.
-- **Precertificates** are reported separately and added to the total, because a
-  precertificate implies a certificate that was issued.
-- **Revoked certificates are not excluded.** crt.sh does not expose revocation status
-  in the aggregate view. This over-counts. It is the right direction to be wrong in
-  when the question is "how much is out there", but it should be stated.
+- **Expired certificates are excluded everywhere**, at both levels. They have no
+  attacker value: no current client accepts them.
+- **Precertificates are counted separately and not added.** crt.sh logs both the
+  precertificate and the final certificate, so summing them double counts. Amazon RSA
+  2048 M01 shows 6.7M unexpired certificates and 61.5M unexpired precertificates — the
+  precerts are log noise, not extra certificates.
+- **Revoked certificates are not excluded.** crt.sh does not expose revocation status in
+  the aggregate view. This over-counts. That is the right direction to be wrong in when
+  the question is "how much is out there", but it should be stated.
 
 ---
 

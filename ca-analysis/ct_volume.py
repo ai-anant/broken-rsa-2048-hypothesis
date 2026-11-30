@@ -50,6 +50,7 @@ PRE_RE = re.compile(
     re.I,
 )
 SELF_CAID_RE = re.compile(r'href="\?caid=(\d+)">Subject:</A>', re.I)
+CHILD_RE = re.compile(r"Child CAs</TH>(.*?)</TABLE>", re.S | re.I)
 COUNT_RE = re.compile(r"Certificates<BR>\((\d+)\)", re.I)
 
 
@@ -164,7 +165,40 @@ def parse_population(page: str) -> dict[str, int]:
     return out
 
 
-def resolve(client: CrtSh, ca: dict, log) -> dict:
+def parse_child_cas(page: str) -> list[dict]:
+    """CAs this CA has signed, from the 'Child CAs' table on its crt.sh page."""
+    m = CHILD_RE.search(page)
+    if not m:
+        return []
+    kids = []
+    for caid, subject in re.findall(r'href="\?caid=(\d+)">([^<]+)</A>', m.group(1)):
+        kids.append({"caid": int(caid), "subject": html.unescape(subject).replace("\xa0", " ").strip()})
+    return kids
+
+
+def measure_children(client: CrtSh, parent_page: str, max_children: int) -> tuple[list[dict], int]:
+    """Population counts for each child CA: this is where leaf issuance actually happens."""
+    all_kids = parse_child_cas(parent_page)
+    kids = all_kids[:max_children]
+    for kid in kids:
+        st, page = client.get(f"{BASE}?caid={kid['caid']}")
+        if st != 200:
+            kid["status"] = "error"
+            continue
+        pop = parse_population(page)
+        alg, bits = parse_key(page)
+        kid.update(
+            status="ok",
+            unexpired=pop.get("unexpired_certs", 0),
+            expired=pop.get("expired_certs", 0),
+            unexpired_precerts=pop.get("unexpired_precerts", 0),
+            key_algorithm=alg,
+            key_bits=bits,
+        )
+    return kids, len(all_kids)
+
+
+def resolve(client: CrtSh, ca: dict, log, subtree: bool = True, max_children: int = 32) -> dict:
     """Find the crt.sh CA id for this certificate and pull its issuance counts."""
     cn = ca.get("common_name") or ""
     attrs = ca.get("subject_attrs", {})
@@ -240,8 +274,15 @@ def resolve(client: CrtSh, ca: dict, log) -> dict:
                 checked_at=now(),
                 evidence=result["evidence"] + [purl],
             )
-            total = pop.get("unexpired_certs", 0) + pop.get("unexpired_precerts", 0)
+            total = pop.get("unexpired_certs", 0)
             result["unexpired_total"] = total
+            if subtree and max_children:
+                kids, found = measure_children(client, cpage, max_children)
+                result["children"] = kids
+                result["children_found"] = found
+                result["children_truncated"] = found > len(kids)
+                result["children_total"] = sum(k.get("unexpired", 0) for k in kids if k.get("status") == "ok")
+                result["unexpired_subtree"] = total + result["children_total"]
             return result
 
     # Fall back to the aggregate issuer summary if the CA page itself is unusable.
@@ -310,6 +351,11 @@ def main() -> int:
     ap.add_argument("--cache-dir", default=".cache/crtsh")
     ap.add_argument("--cache-ttl-hours", type=float, default=48)
     ap.add_argument("--all", action="store_true", help="measure every CA, not just RSA<=threshold ones")
+    ap.add_argument("--no-subtree", action="store_true",
+                    help="count only certificates the CA signed itself, skip its child CAs")
+    ap.add_argument("--max-children", type=int, default=40, help="cap child CAs measured per CA")
+    ap.add_argument("--budget-minutes", type=float, default=0,
+                    help="stop cleanly after this many minutes and keep what was measured (0 = no limit)")
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
 
@@ -342,8 +388,12 @@ def main() -> int:
     client = CrtSh(Path(args.cache_dir), args.delay, args.timeout, args.retries, args.cache_ttl_hours, args.refresh)
     started = time.time()
     for i, ca in enumerate(due, 1):
+        if args.budget_minutes and (time.time() - started) / 60 > args.budget_minutes:
+            print(f"budget of {args.budget_minutes:g} min reached after {i-1} CAs; "
+                  f"{len(due) - i + 1} left for the next run")
+            break
         t0 = time.time()
-        res = resolve(client, ca, print)
+        res = resolve(client, ca, print, subtree=not args.no_subtree, max_children=args.max_children)
         entry = {
             "subject": ca["subject"],
             "common_name": ca["common_name"],
@@ -356,7 +406,11 @@ def main() -> int:
         out_path.parent.mkdir(parents=True, exist_ok=True)
         out_path.write_text(json.dumps(store, indent=2, sort_keys=True) + "\n")
         count = res.get("unexpired_total", "-") if res["status"] == "ok" else res["status"]
-        print(f"[{i}/{len(due)}] {time.time()-t0:5.1f}s  {count!s:>9}  {ca['key_algorithm']}-{ca['key_bits']}  {ca['common_name'][:55]}")
+        extra = ""
+        if res.get("unexpired_subtree"):
+            extra = f"  (+{res.get('children_total', 0)} via {len(res.get('children', []))} child CAs)"
+        print(f"[{i}/{len(due)}] {time.time()-t0:5.1f}s  {count!s:>9}  "
+              f"{ca['key_algorithm']}-{ca['key_bits']}  {ca['common_name'][:55]}{extra}")
 
     store["generated_at"] = now()
     store["source_bundle_sha256"] = inv["bundle_sha256"]
@@ -364,29 +418,40 @@ def main() -> int:
     out_path.write_text(json.dumps(store, indent=2, sort_keys=True) + "\n")
 
     rows = [v for v in store["cas"].values() if v.get("status") == "ok"]
-    rows.sort(key=lambda r: r.get("unexpired_total", 0), reverse=True)
+    rows.sort(key=lambda r: r.get("unexpired_subtree") or r.get("unexpired_total", 0), reverse=True)
     covered = sum(r.get("unexpired_total", 0) for r in rows)
+    covered_subtree = sum(r.get("unexpired_subtree") or r.get("unexpired_total", 0) for r in rows)
     md = Path(args.md)
     md.parent.mkdir(parents=True, exist_ok=True)
     lines = [
-        "# Unexpired certificates issued by RSA ≤2048 CAs",
+        "# Unexpired certificates behind RSA ≤2048 CAs",
         "",
         f"Generated {now()} · source bundle `{inv['bundle_sha256'][:16]}…` · {len(rows)}/{len(pool)} CAs measured",
         "",
-        "| CA | key | CA ID | unexpired certs | expired | total |",
-        "|----|-----|-------|----------------:|--------:|------:|",
+        "`direct` = certificates the CA signed itself (for a root: mostly intermediates).",
+        "`subtree` = direct + everything its child CAs signed (one level down).",
+        "",
+        "| CA | key | CA ID | child CAs | direct | via child CAs | subtree | expired |",
+        "|----|-----|-------|----------:|-------:|--------------:|--------:|--------:|",
     ]
     for r in rows:
         name = r["subject"].replace("|", "\\|")
         link = f"[{r['caid']}](https://crt.sh/?caid={r['caid']})"
+        kids = r.get("children", [])
         lines.append(
-            f"| {name} | {r['key_algorithm']}-{r['key_bits']} | {link} | "
-            f"{r.get('unexpired_certs', 0):,} | {r.get('expired_certs', 0):,} | {r.get('total_certs', 0):,} |"
+            f"| {name} | {r['key_algorithm']}-{r['key_bits']} | {link} | {len(kids)} | "
+            f"{r.get('unexpired_certs', 0):,} | {r.get('children_total', 0):,} | "
+            f"{(r.get('unexpired_subtree') or r.get('unexpired_total', 0)):,} | {r.get('expired_certs', 0):,} |"
         )
-    lines += ["", f"**Total unexpired certificates behind measured RSA ≤2048 CAs: {covered:,}**", ""]
+    lines += [
+        "",
+        f"**Direct issuance: {covered:,} unexpired certificates.**",
+        f"**Including child CAs one level down: {covered_subtree:,} unexpired certificates.**",
+        "",
+    ]
     md.write_text("\n".join(lines))
 
-    print(f"\nmeasured {len(rows)}/{len(pool)} CAs · {covered:,} unexpired certs")
+    print(f"\nmeasured {len(rows)}/{len(pool)} CAs · direct {covered:,} · subtree {covered_subtree:,}")
     print(f"requests={client.requests_made} cache_hits={client.cache_hits} elapsed={time.time()-started:.0f}s")
     print(f"wrote {out_path} and {md}")
     return 0

@@ -51,6 +51,10 @@ Designed for a free, slow, unreliable public service:
 |------|---------|---------|
 | `--limit` | 0 (all due) | cap work per run; the rest continues next run |
 | `--max-age-hours` | 72 | skip CAs measured more recently than this |
+| `--budget-minutes` | 0 (off) | stop cleanly before a CI job timeout, keeping what was measured |
+| `--max-children` | 40 | cap child CAs walked per CA |
+| `--no-subtree` | off | measure only what the CA signed itself |
+| `--recheck` | off | re-process every CA but reuse the HTTP cache |
 | `--refresh` | off | ignore cache and stored results |
 | `--delay` | 2.0s | spacing between crt.sh requests |
 | `--timeout` | 120s | per-request timeout |

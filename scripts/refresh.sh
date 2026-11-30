@@ -10,7 +10,7 @@ PY="${PYTHON:-python3}"
 LIMIT="${CA_LIMIT:-8}"
 
 (cd ca-analysis && "$PY" ca_inventory.py --source curl)
-(cd ca-analysis && "$PY" ct_volume.py --limit "$LIMIT")
+(cd ca-analysis && "$PY" ct_volume.py --limit "$LIMIT" --max-children 40 --budget-minutes "${CA_BUDGET:-240}")
 (cd ca-analysis && "$PY" summarize.py)
 
 git add ca-analysis/data ca-analysis/reports reports 2>/dev/null || true

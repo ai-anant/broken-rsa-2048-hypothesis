@@ -10,8 +10,9 @@ name: CA analysis
 #
 # Until then the schedule is driven by scripts/refresh.sh (see README).
 
-# Every 3 days. The run is incremental: CAs measured within the last 72h are skipped,
-# so a run that hits the job budget simply continues from where it stopped next time.
+# Every 3 days. The run is incremental and wall-clock bounded: CAs measured within the
+# last 72h are skipped, and --budget-minutes stops the measurement cleanly before the
+# job timeout so partial work is still committed and the next run continues.
 on:
   schedule:
     - cron: "0 4 */3 * *"
@@ -61,20 +62,28 @@ jobs:
           LIMIT: ${{ inputs.limit || '0' }}
           REFRESH: ${{ inputs.refresh }}
         run: |
-          args="--limit ${LIMIT}"
-          if [ "${REFRESH}" = "true" ]; then args="$args --refresh"; fi
-          python ct_volume.py $args
+          args=(--limit "${LIMIT}" --max-children 40 --budget-minutes 300)
+          if [ "${REFRESH}" = "true" ]; then args+=(--refresh); fi
+          echo "ct_volume.py ${args[*]}"
+          python ct_volume.py "${args[@]}"
+
+      - name: Summarise
+        working-directory: ca-analysis
+        run: python summarize.py
 
       - name: Record coverage
+        if: always()
         run: |
-          echo "### CA analysis" >> $GITHUB_STEP_SUMMARY
-          cat ca-analysis/reports/ct_volume.md >> $GITHUB_STEP_SUMMARY || true
+          echo "### CA analysis" >> "$GITHUB_STEP_SUMMARY"
+          cat ca-analysis/reports/ct_volume.md >> "$GITHUB_STEP_SUMMARY" || true
+          cat reports/summary.md >> "$GITHUB_STEP_SUMMARY" || true
 
       - name: Commit data
+        if: always()
         run: |
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add ca-analysis/data ca-analysis/reports reports || true
+          git add ca-analysis/data ca-analysis/reports reports
           if git diff --cached --quiet; then
             echo "no changes"
           else
@@ -90,4 +99,5 @@ jobs:
           path: |
             ca-analysis/data
             ca-analysis/reports
+            reports
           retention-days: 90
