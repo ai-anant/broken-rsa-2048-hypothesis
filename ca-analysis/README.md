@@ -79,8 +79,9 @@ subtree exposure — see H3 in [HYPOTHESIS.md](../HYPOTHESIS.md).
 ## Verified behaviour
 
 On the curl bundle (2026-11-30): 118 unique certificates, 20 with RSA-2048, 59 with
-RSA-4096, 39 EC. Amazon Root CA 1 resolves to crt.sh CA ID 9323 with 40 unexpired
-certificates directly issued.
+RSA-4096, 39 EC. Amazon Root CA 1 resolves to crt.sh CA ID 9323 with 40 certificates
+signed directly and **13,739,317** reachable through its 35 child CAs. 18 of 20 roots
+verified; 2 had no matching crt.sh CA record and stay unresolved.
 
 ## Failure modes
 
