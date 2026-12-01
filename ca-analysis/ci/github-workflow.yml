@@ -71,6 +71,16 @@ jobs:
         working-directory: ca-analysis
         run: python summarize.py
 
+      - name: Surface measurements (DNSSEC, DKIM, OIDC, TLS fleet)
+        continue-on-error: true
+        run: |
+          cd surface
+          python audit_dnssec.py || echo "dnssec failed"
+          python audit_dkim.py || echo "dkim failed"
+          python audit_oidc.py || echo "oidc failed"
+          python audit_fleet.py --top 300 || echo "fleet failed"
+          python summarize.py || echo "surface report failed"
+
       - name: Record coverage
         if: always()
         run: |

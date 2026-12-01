@@ -37,17 +37,27 @@ says the risk is small, that is the finding.
 ca-analysis/          Certificate Authority exposure
   ca_inventory.py       parse curl's CA bundle -> key algorithm / size / validity
   ct_volume.py          resolve each CA to crt.sh, count unexpired issued certs
+                            + walk one level into its child CAs
+  summarize.py          fold the two JSONs into reports/summary.md
   data/                 committed snapshots: inventory + CT volume
   reports/              generated markdown tables
   ci/github-workflow.yml  ready-to-enable scheduled Action (see Scheduling)
 
-credential-audit/     Credential exposure outside the CA system
+surface/              Everything else RSA-2048 protects
+  SURFACE.md            dependency map: TLS, DNSSEC, DKIM, OIDC, code signing, ...
+  audit_dnssec.py       DNSKEY algorithm and key size for root + TLDs
+  audit_dkim.py         DKIM public keys (RSA size, SHA-1 hashing)
+  audit_oidc.py         IdP signing keys from OIDC discovery + JWKS
+  audit_fleet.py        served TLS chains for the top N domains
+  summarize.py          fold the four JSONs into reports/surface.md
+
+credential-audit/     Your own keys and tokens
   audit_ssh.py          private keys, authorized_keys, known_hosts, sshd_config
   audit_jwt.py          JWT algorithms and signing-key sizes (JWKS / PEM)
   audit_oauth.py        opaque + JWT bearer tokens, OIDC provider metadata
   audit_x509.py         live TLS chains, every link in the chain
 
-scripts/refresh.sh    inventory + measure what is due + commit (the scheduled entrypoint)
+scripts/refresh.sh    inventory + measure what is due + summarise + commit
 reports/              cross-cutting generated reports
 ```
 
@@ -120,6 +130,26 @@ ID tokens with RSA-2048 keys.
 
 Full tables: [reports/summary.md](reports/summary.md) and
 [ca-analysis/reports/ct_volume.md](ca-analysis/reports/ct_volume.md).
+
+## Beyond certificates: the rest of the surface
+
+Certificates are one dependency. The full map is in [surface/SURFACE.md](surface/SURFACE.md);
+the measured rows, run on 2026-11-30:
+
+- **DNSSEC** — the root zone's KSK *and* ZSK are `RSASHA256-2048`. **12 of 23 zones**
+  measured (root + 22 TLDs) rest on RSA ≤2048, and `org`, `info`, `io`, `de`, `eu`,
+  `jp`, `ru`, `cn` still publish **RSA-1024 ZSKs**. Forge the root KSK and you can
+  re-sign the delegation for an entire TLD — no CA, no certificate, no browser warning.
+- **DKIM** — every key found is RSA ≤2048: 11 records at RSA-1024, 8 at RSA-2048
+  (19/19 records across 8/20 probed domains). Forged mail passes DMARC for that domain.
+- **OIDC/JWT** — **9 of 12** readable identity providers sign ID tokens with RSA-2048
+  (Google, Microsoft, Apple, GitLab, OneLogin, Slack, Zoom, Atlassian, Dropbox).
+  Salesforce, JumpCloud and LinkedIn run RSA-4096, which shows the migration is a
+  configuration change rather than a rebuild.
+- **TLS fleet** — 114 of 193 reachable top-300 domains (59.1%) serve a chain containing
+  RSA-2048; 79 of those sit at an intermediate, not the leaf.
+
+Full tables: [reports/surface.md](reports/surface.md).
 
 ## Scheduling
 

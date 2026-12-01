@@ -76,8 +76,20 @@ operator supplies.
 find it only in explicitly legacy systems already scheduled for removal.
 
 **Why we expect this.** SSH defaults to RSA for compatibility with old clients. JWT
-libraries default to RS256. Both encourage 2048-bit keys because that is the smallest
-size every verifier accepts.
+libraries default to RS256. DNSSEC's root KSK is RSA-2048 by design. All of them
+encourage 2048-bit keys because that is the smallest size every verifier accepts.
+
+**Status — measured (2026-11-30).** Same weakness, different systems:
+
+- DNSSEC: root KSK and ZSK both `RSASHA256-2048`; 12/23 zones RSA ≤2048; eight TLDs
+  still on RSA-1024 ZSKs.
+- DKIM: 19/19 discovered records at RSA ≤2048 (11 of them RSA-1024).
+- OIDC: 9/12 readable issuers sign with RSA-2048.
+- TLS: 114/193 reachable top-300 hosts carry RSA-2048 somewhere in the chain.
+
+H4 is confirmed for every surface measured so far. What remains unknown is the size of
+the unmeasured surfaces in [surface/SURFACE.md](../surface/SURFACE.md) §2 — code
+signing, firmware, VPN, smart cards, document signing.
 
 ---
 
