@@ -8,7 +8,8 @@ The page separates three things. What you can change this week: [Do this first](
 What the ecosystem blocks today: [Ecosystem limits](#ecosystem-limits). What has no
 post-quantum upgrade path at all, as of 3 December 2026: [No upgrade path
 yet](#no-upgrade-path-yet-as-of-3-december-2026). How the public positions from NIST, the UK,
-Germany and the EU compare: [What governments require](#what-governments-require).
+Germany and the EU compare: [What governments require](#what-governments-require). Deadlines and
+the signals worth watching: [Watchlist](#watchlist).
 
 The last two sections are dated. They describe the state of the ecosystem on that date, not a
 permanent claim, so re-check before you plan a deadline against them.
@@ -179,6 +180,33 @@ commercial organisations is the UK milestone set or a sector regulator built on 
 the German position as the technical default because it names the groups you can turn on today.
 None of these documents issues a certificate, signs a token or raises the header limit in your
 proxy, so the dated register of blocked surfaces above still governs what you can finish.
+
+## Watchlist
+
+Deadlines re-checked every quarter, and the signals that would tell you a blocked surface has
+cleared. Policy entries below were read from the primary documents on 3 December 2026.
+
+| jurisdiction | instrument | date | what it requires |
+|--------------|------------|------|------------------|
+| United States, federal | [OMB M-26-15](https://www.whitehouse.gov/wp-content/uploads/2026/06/M-26-15-Execution-of-the-Migration-to-Post-Quantum-Cryptography.pdf) | 22 Jun 2026 | five phases: discovery 2026 to 2027, pilots 2027 to 2028, prioritised migration 2028 to 2030, signature migration 2031, full migration by 2035 |
+| United Kingdom | [NCSC migration timelines](https://www.ncsc.gov.uk/guidance/pqc-migration-timelines) | 2025 | 2028 goals and discovery, 2031 highest-priority migration, 2035 complete |
+| Germany | [BSI TR-02102-2](https://www.bsi.bund.de/EN/Themen/Unternehmen-und-Organisationen/Standards-und-Zertifizierung/Technische-Richtlinien/TR-nach-Thema-sortiert/tr02102/tr02102_node.html) | v2026-01 | hybrid key agreement recommended now: `SecP256r1MLKEM768` and `SecP384r1MLKEM1024` under RFC 10024, with `X25519MLKEM768` usable |
+| European Union | [Commission Recommendation](https://digital-strategy.ec.europa.eu/en/library/recommendation-coordinated-implementation-roadmap-transition-post-quantum-cryptography) and [roadmap](https://digital-strategy.ec.europa.eu/en/library/coordinated-implementation-roadmap-transition-post-quantum-cryptography) | Apr 2024, Jun 2025 | a coordinated Member State timetable |
+| Sweden | [NCSC recommendations](https://www.ncsc.se/siteassets/publikationer/nationella-rekommendationer-for-overgangen-till-kvantsaker-kryptografi-2026_tga.pdf) | 2026 | two deadlines, 2030 and 2035, split by sensitivity |
+| Hong Kong | [Quantum Preparedness of Hong Kong's Banking Sector](https://www.hkma.gov.hk/media/eng/doc/key-information/press-release/2026/20260727e3a1.pdf) | Jul 2026 | transition for the banking sector between 2030 and 2035 |
+
+Every deadline in this sample lands on 2030 or 2035, and most of them bind a sector rather than
+an economy. Read the instrument, not the summary: a sector regulator's circular has more force
+than a national strategy and usually arrives earlier.
+
+| signal to watch | what would tell you the blocker cleared |
+|-----------------|----------------------------------------|
+| public CA PQC certificates | a CA/Browser Forum ballot, then ML-DSA certificates appearing in Certificate Transparency for public names |
+| identity provider tokens | a discovery document advertising ML-DSA in `id_token_signing_alg_values_supported` |
+| cloud KMS | release notes adding ML-KEM decapsulation, not only ML-DSA signing |
+| GitHub and hardware authenticators | supported key lists and firmware naming ML-DSA |
+| browser certificate authentication | release notes for post-quantum authentication rather than key exchange |
+| DNSSEC | an algorithm registry entry and signer support for ML-DSA |
 
 ## How to prioritise
 
