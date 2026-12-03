@@ -19,7 +19,7 @@ def main() -> int:
         for attr in re.findall(r'(?:href|src)="([^"]+)"', p.read_text()):
             if attr.startswith(("http://", "https://", "mailto:", "#")):
                 continue
-            target = attr.split("#")[0]
+            target = attr.split("#")[0].split("?")[0]
             if target and target not in names:
                 broken.append(f"{p.name}: {attr}")
     pages = len(list(d.glob("*.html")))
