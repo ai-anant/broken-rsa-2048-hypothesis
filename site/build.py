@@ -26,9 +26,9 @@ import markdown
 
 ROOT = Path(__file__).resolve().parent.parent
 NAV = [("index.html", "Overview"), ("hypothesis.html", "Hypothesis"),
-       ("ca.html", "Certificate Authorities"), ("surface.html", "The full surface"),
-       ("check.html", "Check"), ("tools.html", "Tools"), ("hygiene.html", "Hygiene"),
-       ("method.html", "Method")]
+       ("ca.html", "CAs"), ("surface.html", "Surface"),
+       ("check.html", "Check"), ("guidance.html", "Guidance"),
+       ("tools.html", "Tools"), ("hygiene.html", "Hygiene"), ("method.html", "Method")]
 
 REPO = "https://github.com/ai-anant/broken-rsa-2048-hypothesis/blob/main/"
 
@@ -245,6 +245,19 @@ DNSSEC delegation for a domain, sign its mail with a forged DKIM key, mint an OI
 users, and issue a certificate for its hostname — four full compromises, none of which requires
 touching the target's infrastructure.</p>
 
+<h2>What breaks, and what to change</h2>
+<p>Each surface has a concrete migration path, a config snippet and a command that proves the
+change from the outside. The full instructions are in <a href="guidance.html">Guidance</a>.</p>
+<table><thead><tr><th>surface</th><th>if it falls, an attacker can</th><th>first move</th></tr></thead><tbody>
+<tr><td>DNSSEC root / TLD KSK</td><td>sign a delegation for a whole TLD, invisible to TLS</td><td>inventory your zones' algorithms; plan a KSK rollover</td></tr>
+<tr><td>CA root / intermediate</td><td>mint trusted certificates for any name</td><td>inventory chains you serve; reissue on 3072/4096</td></tr>
+<tr><td>OIDC / JWT signing key</td><td>mint tokens for any user at every relying party</td><td>rotate the IdP key; pin algorithms in verifiers</td></tr>
+<tr><td>DKIM key</td><td>send mail that passes DMARC as your domain</td><td>publish a new 2048-bit selector, switch, retire</td></tr>
+<tr><td>SSH host key</td><td>MITM every first connection to that host</td><td>Ed25519 host key; keep RSA-4096 as the hedge</td></tr>
+<tr><td>TLS leaf (2048)</td><td>impersonate that hostname</td><td>reissue with a 3072/4096 key, dual-cert if needed</td></tr>
+</tbody></table>
+<p><a href="guidance.html">OpenSSH, nginx, Apache, Postfix/Dovecot, BIND/Knot, and which library to use →</a></p>
+
 <h2>Sample of affected sites</h2>
 <table><thead><tr><th>domain</th><th>weak links</th><th>chain</th></tr></thead><tbody>{fleet_hosts}</tbody></table>
 <p><a href="surface.html">Full surface measurements →</a></p>
@@ -363,6 +376,7 @@ and how to verify it, is <a href="https://github.com/ai-anant/broken-rsa-2048-hy
 
     # ---------- hygiene, hypothesis, method, tools ----------
     (out / "hygiene.html").write_text(page("10-minute hygiene", md(ROOT / "surface/HYGIENE.md"), "hygiene.html", generated))
+    (out / "guidance.html").write_text(page("What breaks, and what to change", md(ROOT / "surface/GUIDANCE.md"), "guidance.html", generated))
     (out / "method.html").write_text(page("Method", md(ROOT / "METHODOLOGY.md"), "method.html", generated))
     (out / "hypothesis.html").write_text(page("Hypothesis", md(ROOT / "HYPOTHESIS.md"), "method.html", generated))
 
