@@ -45,10 +45,12 @@ ca-analysis/          Certificate Authority exposure
 
 surface/              Everything else RSA-2048 protects
   SURFACE.md            dependency map: TLS, DNSSEC, DKIM, OIDC, code signing, ...
+  HYGIENE.md            the 10-minute personal hygiene pass, verified
   audit_dnssec.py       DNSKEY algorithm and key size for root + TLDs
   audit_dkim.py         DKIM public keys (RSA size, SHA-1 hashing)
   audit_oidc.py         IdP signing keys from OIDC discovery + JWKS
   audit_fleet.py        served TLS chains for the top N domains
+  audit_github_keys.py  published SSH keys for a GitHub account + local reuse
   summarize.py          fold the four JSONs into reports/surface.md
 
 credential-audit/     Your own keys and tokens

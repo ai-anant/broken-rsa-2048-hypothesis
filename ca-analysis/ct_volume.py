@@ -364,6 +364,8 @@ def main() -> int:
     ap.add_argument("--max-children", type=int, default=40, help="cap child CAs measured per CA")
     ap.add_argument("--budget-minutes", type=float, default=0,
                     help="stop cleanly after this many minutes and keep what was measured (0 = no limit)")
+    ap.add_argument("--keep-stale", action="store_true",
+                    help="keep stored results for CAs that are no longer in the bundle")
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
 
@@ -371,6 +373,17 @@ def main() -> int:
     out_path = Path(args.out)
     store = json.loads(out_path.read_text()) if out_path.exists() else {"schema": "ct-volume/v1", "cas": {}}
     store.setdefault("cas", {})
+
+    # The bundle changes under us (curl.se updated 118 -> 113 certificates on 2026-12-03).
+    # Drop measurements for CAs that are no longer trusted so reports never count a CA
+    # that has been removed from the store.
+    if not args.keep_stale:
+        inv_shas = {c["sha256"] for c in inv["cas"]}
+        gone = [k for k in store["cas"] if k not in inv_shas]
+        for k in gone:
+            del store["cas"][k]
+        if gone:
+            print(f"pruned {len(gone)} stored CA(s) no longer present in the bundle")
 
     pool = [c for c in inv["cas"] if args.all or c.get("affected")]
     pool.sort(key=lambda c: c["common_name"])

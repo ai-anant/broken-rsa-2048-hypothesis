@@ -140,7 +140,7 @@ for its issuer.
 | Revocation ignored | slight over-count | stated; no cheap public aggregate exists |
 | crt.sh instability | some CAs `unresolved` per run | retries, cache, incremental rotation, evidence URLs kept |
 | Names are not unique | wrong CA matched | subject + key algorithm + key size verified before accepting |
-| Bundle churn | counts jump between runs | bundle SHA-256 recorded; history committed |
+| Bundle churn | counts jump between runs | bundle SHA-256 recorded; history committed; stored results for CAs removed from the bundle are pruned each run (curl.se went 118 → 113 certificates on 2026-12-03) |
 
 ---
 
