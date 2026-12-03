@@ -1,7 +1,7 @@
 # Guidance: what breaks, and what to change
 
-The measurements say where RSA-2048 still sits. This page is the other half. For each
-piece of software it states what an attacker gains when that key falls, the configuration
+This page lists configuration guidelines for moving closer to a PQC-compliant environment.
+Each section states what an attacker gains when the 2048-bit key falls, the configuration
 that removes the dependency, and the command that proves the change from outside the
 service.
 
