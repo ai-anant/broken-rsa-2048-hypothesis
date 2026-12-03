@@ -50,7 +50,75 @@ relying party that insists on PQC tokens has nowhere to get them.
 The practical reading is that hybrid key exchange and RSA-4096 are deployable today, DNSSEC
 algorithm changes are within your control, and internal PKI can move before anything public
 does. Public certificates, tokens and cookies wait on the ecosystem, and that is a matter of
-years rather than quarters.
+years rather than quarters. For the two changes that are available this week, see
+[Do this first](#do-this-first).
+
+## Do this first
+
+A [thread by @samuelstancl](https://x.com/samuelstancl/status/2128417427948179661) makes the
+practical point: if RSA-2048 or 25519 fell, most of the surface would be handled by the large
+providers, and an average software company has two things it can do now. Both are checks that
+take a minute.
+
+**Check that key exchange is post-quantum.**
+
+```bash
+curl -vI --curves X25519MLKEM768 https://your-site.example 2>&1 | grep "SSL connection"
+```
+
+Measured on 3 December 2026: this site returns `TLSv1.3 / TLS_AES_128_GCM_SHA256 /
+X25519MLKEM768 / RSASSA-PSS`, and cloudflare.com returns the same group with `id-ecPublicKey`
+authentication. The key exchange is post-quantum and the authentication is not. Traffic
+recorded today cannot be decrypted later, while a forged certificate today is still possible.
+
+You need curl built against OpenSSL 3.5 or later. The curl shipped with macOS predates it.
+
+**Check your SSH key exchange.**
+
+```bash
+ssh -v you@server exit 2>&1 | grep "kex: algorithm"
+```
+
+Look for `mlkem768x25519-sha256` or `sntrup761x25519-sha512`. On OpenSSH 10.6 and later,
+sshd logs a warning by default when a client uses key agreement that is not post-quantum
+safe, because `WarnWeakCrypto` is enabled, so the server logs tell you which clients still
+need upgrading.
+
+**Move SSH authentication to post-quantum.** OpenSSH 10.6, released 2026-10-06, enabled the
+hybrid `ssh-mldsa44-ed25519` signature. From the release notes:
+
+> All: enable hybrid post-quantum ssh-mldsa44-ed25519 signature algorithm. Note that this no
+> longer uses the "@openssh.com" vendor extension suffix that the previous experimental
+> implementation used. Keys generated with the previous experimental support must be
+> regenerated and/or removed.
+
+Client and server both need 10.6 or later, and any experimental key has to be regenerated.
+
+```bash
+ssh -V                        # 10.6 or later
+ssh -Q key | grep mldsa       # an @openssh.com suffix means 10.4 or 10.5, regenerate
+ssh-keygen -t ssh-mldsa44-ed25519 -f ~/.ssh/id_mldsa -N ""
+```
+
+The server's own host identity has to move too. If it stays RSA or Ed25519, the host can
+still be impersonated even when your user key cannot.
+
+```sshconfig
+Host *
+    IdentityFile             ~/.ssh/id_mldsa
+    IdentityFile             ~/.ssh/id_ed25519
+    PubkeyAcceptedAlgorithms ssh-mldsa44-ed25519,ssh-ed25519,rsa-sha2-512
+```
+
+Order matters: the first identity the server accepts is used, so this tries post-quantum
+first and falls back for hosts that have not upgraded. Add the new key everywhere before you
+remove anything, or you lock yourself out of the machines that only have the old one.
+
+**Outside your control.** GitHub accepts a limited set of key types, so it has to start
+accepting ML-DSA before your account can move. YubiKeys do not support post-quantum keys yet.
+
+None of this settles whether the threat is real. It is the part of the preparation that is
+available today, which is why it sits above the per-system configuration.
 
 ## How to prioritise
 
@@ -83,17 +151,20 @@ SHA-2 schemes over the same key type.
 
 ```sshconfig
 # /etc/ssh/sshd_config
+HostKey                  /etc/ssh/ssh_host_mldsa_key
 HostKey                  /etc/ssh/ssh_host_ed25519_key
 HostKey                  /etc/ssh/ssh_host_rsa4096_key
 
-HostKeyAlgorithms        ssh-ed25519,rsa-sha2-512,rsa-sha2-256
-PubkeyAcceptedAlgorithms ssh-ed25519,rsa-sha2-512,rsa-sha2-256
+HostKeyAlgorithms        ssh-mldsa44-ed25519,ssh-ed25519,rsa-sha2-512,rsa-sha2-256
+PubkeyAcceptedAlgorithms ssh-mldsa44-ed25519,ssh-ed25519,rsa-sha2-512,rsa-sha2-256
 KexAlgorithms            mlkem768x25519-sha256,sntrup761x25519-sha512,curve25519-sha256
 Ciphers                  chacha20-poly1305@openssh.com,aes256-gcm@openssh.com,aes128-gcm@openssh.com
 MACs                     hmac-sha2-512-etm@openssh.com,hmac-sha2-256-etm@openssh.com
 ```
 
 ```bash
+# 10.6 or later; see Do this first for the key setup and the fallback order
+ssh-keygen -t ssh-mldsa44-ed25519 -f /etc/ssh/ssh_host_mldsa_key -N "" -C host-mldsa
 ssh-keygen -t ed25519 -f /etc/ssh/ssh_host_ed25519_key -N "" -C host-ed25519
 ssh-keygen -t rsa -b 4096 -f /etc/ssh/ssh_host_rsa4096_key -N "" -C host-rsa4096
 ```
