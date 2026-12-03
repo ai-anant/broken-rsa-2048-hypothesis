@@ -88,9 +88,13 @@ button:hover{filter:brightness(1.08)}
 pre{background:#0e141c;border:1px solid var(--line);border-radius:10px;padding:14px;overflow-x:auto;
 margin:14px 0;font:12.5px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;color:#c9d1d9}
 pre code{background:none;padding:0;border:0;color:inherit;font-size:inherit}
+.toc{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 20px;margin:18px 0}
+.toc ul{margin:6px 0;padding-left:18px;columns:2;column-gap:32px}
+.toc li{margin:3px 0}
+h2{scroll-margin-top:80px}
 .md h1{font-size:30px}.md h2{margin-top:34px}.md h3{color:var(--fg);text-transform:none;letter-spacing:0}
 .md table{font-size:14px}.md li{margin:4px 0}.md blockquote{color:var(--dim);border-left:3px solid var(--line);margin:0;padding-left:16px}
-@media(max-width:640px){h1{font-size:30px}header .wrap{height:auto;padding:12px 24px}
+@media(max-width:640px){.toc ul{columns:1}h1{font-size:30px}header .wrap{height:auto;padding:12px 24px}
 .wrap{padding:0 16px}table{font-size:13px}th,td{padding:7px 6px}}
 """
 
@@ -125,7 +129,11 @@ Measured {generated} from curl's bundle, Certificate Transparency, DNS, OIDC dis
 
 def md(path: Path) -> str:
     text = path.read_text() if path.exists() else ""
-    body = markdown.markdown(text, extensions=["tables", "fenced_code", "sane_lists"])
+    body = markdown.markdown(
+        text,
+        extensions=["tables", "fenced_code", "sane_lists", "toc"],
+        extension_configs={"toc": {"toc_depth": "2-2", "anchorlink": False}},
+    )
     # Repo-relative links in the markdown point at files that are not part of the site.
     # Send them to the repository instead of shipping a 404.
     base = path.parent.resolve()

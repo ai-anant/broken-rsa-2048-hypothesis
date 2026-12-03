@@ -14,14 +14,24 @@ def main() -> int:
         print(f"no build directory at {d}", file=sys.stderr)
         return 2
     names = {p.name for p in d.iterdir()}
+    ids: dict[str, set[str]] = {}
+    for p in d.glob("*.html"):
+        ids[p.name] = set(re.findall(r'id="([^"]+)"', p.read_text()))
     broken = []
     for p in sorted(d.glob("*.html")):
         for attr in re.findall(r'(?:href|src)="([^"]+)"', p.read_text()):
-            if attr.startswith(("http://", "https://", "mailto:", "#")):
+            if attr.startswith(("http://", "https://", "mailto:")):
                 continue
-            target = attr.split("#")[0].split("?")[0]
+            if attr.startswith("#"):
+                if attr[1:] and attr[1:] not in ids[p.name]:
+                    broken.append(f"{p.name}: missing anchor {attr}")
+                continue
+            target, _, anchor = attr.partition("#")
+            target = target.split("?")[0]
             if target and target not in names:
-                broken.append(f"{p.name}: {attr}")
+                broken.append(f"{p.name}: missing file {target}")
+            elif anchor and target.endswith(".html") and anchor not in ids.get(target, set()):
+                broken.append(f"{p.name}: missing anchor {attr}")
     pages = len(list(d.glob("*.html")))
     if broken:
         print("broken internal links:")
