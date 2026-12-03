@@ -250,9 +250,12 @@
   const $ = (id) => document.getElementById(id);
 
   function run() {
-    const text = $("input").value.trim();
+    let text = $("input").value.trim();
     const out = $("out");
     if (!text) { out.innerHTML = "<p class=lede>Paste something first.</p>"; return; }
+    // Tolerate surrounding prose: pull the first PEM block out of whatever was pasted.
+    const pem = text.match(/-----BEGIN CERTIFICATE-----[\s\S]*?-----END CERTIFICATE-----/);
+    if (pem) text = pem[0];
     let result;
     try {
       if (text.startsWith("-----BEGIN")) result = { kind: "X.509 certificate", ...parseCertificate(text), notes: [] };
