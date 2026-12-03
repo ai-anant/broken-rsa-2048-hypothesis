@@ -2,6 +2,8 @@
 
 **What actually breaks if RSA-2048 falls?**
 
+**Live findings: https://ai-anant.github.io/broken-rsa-2048-hypothesis/**
+
 Not a thought experiment about factoring. A measurement: which parts of the public
 key infrastructure we all rely on today still have a 2048-bit RSA key in the trust
 path, and how much is still valid behind it.
