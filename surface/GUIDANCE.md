@@ -126,6 +126,11 @@ remove anything, or you lock yourself out of the machines that only have the old
 **Outside your control.** GitHub accepts a limited set of key types, so it has to start
 accepting ML-DSA before your account can move. YubiKeys do not support post-quantum keys yet.
 
+Rotate the long-lived secrets that travelled over sessions recorded before post-quantum key
+exchange was in place: API tokens, database passwords, deploy keys. Rotation does not undo a
+recording, but it limits what a future decryption of that session is worth. Rotate the high-value
+ones first rather than treating it as a sweep of everything.
+
 None of this settles whether the threat is real. It is the part of the preparation that is
 available today, which is why it sits above the per-system configuration.
 
@@ -535,6 +540,12 @@ a forged repository key is remote code execution on every host that upgrades.
 gpg --show-keys --with-colons /etc/apt/trusted.gpg.d/*.asc | awk -F: '/^pub:/ {print $3" bits, algo "$4}'
 ```
 
+For firmware and bootloaders the post-quantum option that ships today is a stateful hash-based
+signature: LMS, HSS, XMSS or XMSS-MT over SHA-256 or SHAKE256, as allowed by NIST SP 800-208 and
+named in CNSA 2.0 for firmware. Statefulness is the catch. The key carries a counter that must
+never repeat and must never be restored from a backup, so the signer belongs in an HSM or a
+process with a durable counter.
+
 **Validate.** The commands above are the validation. For a package repository, install a
 package signed with the new key and confirm `apt update` or `dnf check-update` succeeds
 without warnings.
@@ -563,6 +574,11 @@ that `tpm2_quote` succeeds.
 
 **Change.** Pin the CA in the client profile and prefer ECDSA where both ends support it.
 WireGuard is unaffected by this hypothesis, since it uses Curve25519 and ChaCha20.
+
+For IPsec, the symmetric hedge is a post-quantum preshared key (RFC 8784), which mixes a 256-bit
+secret into IKEv2 alongside the classical key exchange. It buys confidentiality against a future
+decryption, not authentication: the peer certificate is still classical. A shared secret written
+into a config file is only as good as the config management around it.
 
 ```bash
 # OpenVPN server: refuse anything below TLS 1.2 and require a server certificate
@@ -623,6 +639,10 @@ Pick by primitive, not by language.
 
 Do not use for anything new: OpenSSL 1.0.2 or 1.1.1, pycrypto, `ssh-rsa` signatures, TLS 1.1,
 RSA key transport, MD5 or SHA-1 signatures.
+
+Symmetric choices are a policy decision rather than a broken primitive. Where a policy asks for
+192-bit security or higher, use AES-256 and SHA-384 or SHA-512. AES-128 and SHA-256 remain
+acceptable under NIST guidance; avoiding them is a choice, not a finding.
 
 **Validate.**
 

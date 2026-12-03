@@ -96,6 +96,9 @@ signing, firmware, VPN, smart cards, document signing.
 
 ## What would change the conclusion
 
+- A published factorisation, a reproducible demonstration, or an advisory that cites one. A claim
+  circulated on social media is not a finding, however urgent it reads, and the migration plan
+  should not move on it.
 - A CRQC timeline measured in decades, not years: then H1 to H4 are true but not urgent.
 - A standardised migration to ML-DSA / SLH-DSA with hybrid certificates deployed at
   the root and intermediate layers: then the counts fall below the falsification
