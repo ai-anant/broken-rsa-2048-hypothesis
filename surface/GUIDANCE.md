@@ -4,8 +4,13 @@ This page lists configuration changes that reduce RSA-2048 exposure in systems y
 and the commands that prove the change took effect. It moves an estate closer to a
 PQC-compliant posture. It is not a compliance checklist and does not claim completeness.
 
-Some of this is blocked, not by will but by the ecosystem. Read [what cannot be done
-yet](#what-cannot-be-done-yet) before planning anything against a deadline.
+The page separates three things. What you can change this week: [Do this first](#do-this-first).
+What the ecosystem blocks today: [Ecosystem limits](#ecosystem-limits). What has no
+post-quantum upgrade path at all, as of 3 December 2026: [No upgrade path
+yet](#no-upgrade-path-yet-as-of-3-december-2026).
+
+The last two sections are dated. They describe the state of the ecosystem on that date, not a
+permanent claim, so re-check before you plan a deadline against them.
 
 Every section has the same three parts. **Change** says what to edit, add or remove.
 **Validate** is a command that checks the running service from the client side. **Tools**
@@ -13,7 +18,7 @@ names what you need, and the catalogue at the end says where to get it.
 
 [TOC]
 
-## What cannot be done yet
+## Ecosystem limits
 
 The list below follows a thread by [@manicode](https://x.com/manicode/status/2128404406911782984).
 These are ecosystem constraints rather than missing intent, and they are why this page separates
@@ -119,6 +124,28 @@ accepting ML-DSA before your account can move. YubiKeys do not support post-quan
 
 None of this settles whether the threat is real. It is the part of the preparation that is
 available today, which is why it sits above the per-system configuration.
+
+## No upgrade path yet, as of 3 December 2026
+
+Every row below was checked on that date and had no post-quantum compliant upgrade path:
+either the issuer does not offer one, or no shipping product supports it, or the size does not
+fit the transport. None of them is waiting on your configuration. Treat the date as part of the
+finding, because some of these will be wrong within a year.
+
+| surface | why there is no path | what to do instead |
+|---------|----------------------|--------------------|
+| Public TLS certificates | no WebPKI CA issues ML-DSA certificates; the CA/Browser Forum profile work is unfinished | keep RSA-4096 or ECDSA on the public side, watch CA/Browser Forum ballots |
+| OIDC ID and access tokens | no mainstream identity provider signs ML-DSA, so no JWKS advertises one | keep RS256 or ES256 with a pinned algorithm allowlist; revoke on rotation |
+| Session cookies holding signed tokens | 4 KB per-cookie browser limit against a roughly 5 KB ML-DSA-65 JWT | keep HMAC or ES256 cookies, or hold the token server side |
+| Bearer tokens in HTTP headers | 8 KB header buffers in nginx, 8,190 bytes per field in Apache, plus gateway and WAF ceilings | prefer opaque references over self-contained tokens |
+| GitHub SSH keys | GitHub accepts a limited set of key types, so an ML-DSA key cannot be uploaded | use `ssh-mldsa44-ed25519` for hosts you control, keep Ed25519 for GitHub |
+| FIDO2 and YubiKey authenticators | no shipping hardware token supports post-quantum keys | stay on classical FIDO2, plan for firmware and re-enrolment |
+| Cloud KMS | partial ML-DSA signing, rarer ML-KEM decapsulation, uneven key wrapping and audit support | keep keys classical and design the application for crypto-agility |
+| Browser TLS authentication | post-quantum certificate authentication in TLS is experimental at browser and CDN edge | rely on hybrid key exchange for confidentiality, which works today |
+
+What this means in practice: the transport can be post-quantum now, the things carried over it
+cannot. Plan around confidentiality first, because that is the part the ecosystem already
+delivers.
 
 ## How to prioritise
 
