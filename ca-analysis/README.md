@@ -30,7 +30,7 @@ Use `--bundle /path/to/store.pem` to measure a different trust store, or
 ## ca_inventory.py
 
 Parses every certificate in the bundle and records subject, issuer, role (root vs
-intermediate), key algorithm, key size, validity, SHA-256 fingerprint and signature
+intermediate): key algorithm, key size, validity, SHA-256 fingerprint and signature
 hash. Flags `affected: true` when the key is RSA at or below `--threshold` (default
 2048). Deduplicates by fingerprint so cross-signed copies are not double counted.
 
@@ -74,7 +74,7 @@ reports/ct_volume.md     table sorted by unexpired certificates
 
 **The count is direct issuance.** `Population → Certificates → Unexpired` on the CA
 page counts certificates whose issuer is that CA. For a root this is a lower bound on
-subtree exposure — see H3 in [HYPOTHESIS.md](../HYPOTHESIS.md).
+subtree exposure, see H3 in [HYPOTHESIS.md](../HYPOTHESIS.md).
 
 ## Verified behaviour
 
@@ -85,8 +85,8 @@ verified; 2 had no matching crt.sh CA record and stay unresolved.
 
 ## Failure modes
 
-- `unresolved` — crt.sh has no CA record that matches this certificate, or the name
+- `unresolved`, crt.sh has no CA record that matches this certificate, or the name
   search timed out after all retries. Not an error in the data; an absence of evidence.
-- `error` — request-level failure; the entry keeps the last error text.
+- `error`, request-level failure; the entry keeps the last error text.
 - A run can leave some CAs unmeasured. `due this run` and `measured X/Y` in the output
   tell you exactly what happened.

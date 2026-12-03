@@ -1,7 +1,7 @@
 # The RSA-2048 dependency surface
 
 The CA analysis answers one question: how much of the TLS trust hierarchy hangs on
-2048-bit RSA. This document widens it. RSA-2048 is not only in certificates — it signs
+2048-bit RSA. This document widens it. RSA-2048 is not only in certificates, it signs
 DNS zones, email, identity tokens, software, firmware and legal documents.
 
 Nothing here claims RSA-2048 is broken. The hypothesis stays deliberately pessimistic:
@@ -15,7 +15,7 @@ dependence, no measurement yet; **clear** = not RSA-dependent.
 
 ## 1. The measured surfaces
 
-### X.509 / TLS — measured
+### X.509 / TLS: measured
 
 What breaks: a forged intermediate or root mints trusted certificates for any name.
 
@@ -23,7 +23,7 @@ What breaks: a forged intermediate or root mints trusted certificates for any na
 - 14,328,896 unexpired certificates are reachable through those roots one level down
   (see [`reports/summary.md`](../reports/summary.md)).
 - Endpoint sample (top 300 Tranco domains, 193 reachable from this network):
-  **114 (59.1%) serve a chain containing an RSA-2048 certificate** — 29 in the leaf,
+  **114 (59.1%) serve a chain containing an RSA-2048 certificate**: 29 in the leaf,
   79 through an intermediate, 19 up at the root. `microsoft.com` is
   leaf-2048 → 4096 → 4096 → root-2048; `linkedin.com` is 2048 all the way up.
 - Caveat: ~36% of the requested top-300 domains are unreachable from the measurement
@@ -34,33 +34,33 @@ Why it matters more than the count: revocation is the only response, and revocat
 does not work at internet scale (soft-fail OCSP, CRLs nobody fetches, pinning that
 breaks). The practical fix is expiry, which is measured in years.
 
-### DNSSEC — measured
+### DNSSEC: measured
 
 What breaks: **the root KSK is RSA-2048.** Forge it and you can sign a delegation for
 `.com` with your own DS record, then sign any domain under it. No CA, no certificate,
-no browser warning — DNSSEC-validating resolvers would accept the forged zone as
+no browser warning. DNSSEC-validating resolvers would accept the forged zone as
 authentic.
 
 - Root zone: KSK and ZSK both `RSASHA256-2048`.
 - 12 of 23 zones measured (root + 22 TLDs) rest on RSA ≤2048.
 - Several TLDs (`org`, `info`, `io`, `de`, `eu`, `jp`, `ru`, `cn`) still use
-  **RSA-1024 ZSKs** — already below the line where factoring is a nation-state
+  **RSA-1024 ZSKs**: already below the line where factoring is a nation-state
   capability, not a research project.
 
 This is the highest-leverage row in the table: a single 2048-bit key at the apex of the
 DNS hierarchy, and the compromise is invisible to TLS.
 
-### DKIM / email authentication — measured
+### DKIM / email authentication: measured
 
 What breaks: forge mail that passes DKIM for a domain you do not control, and therefore
 passes DMARC alignment. Anti-phishing collapses for that domain.
 
 - Every DKIM key found in the sample is RSA ≤2048: 11 records at RSA-1024, 8 at
   RSA-2048 (19/19 records across 8/20 probed domains).
-- RSA-1024 DKIM is not a future problem — it is a present one.
+- RSA-1024 DKIM is not a future problem, it is a present one.
 - Under-count: selectors are not enumerable in DNS, so only common ones were probed.
 
-### OIDC / JWT — measured
+### OIDC / JWT: measured
 
 What breaks: mint ID tokens and access tokens for any user at any relying party that
 trusts the issuer. No password, no session, no phishing.
@@ -69,7 +69,7 @@ trusts the issuer. No password, no session, no phishing.
   OneLogin, Slack, Zoom, Atlassian, Dropbox). Salesforce, JumpCloud and LinkedIn use
   RSA-4096.
 - Companies that rotated to 4096 prove the migration is a configuration change, not a
-  re-architecture — which makes the 2048 holdouts a choice, not a constraint.
+  re-architecture, which makes the 2048 holdouts a choice, not a constraint.
 
 ---
 
@@ -92,19 +92,19 @@ trusts the issuer. No password, no session, no phishing.
 | Qualified e-signatures (eIDAS and similar) | legal non-repudiation | forged signed documents that verify | reasoned |
 | 3-D Secure / EMV scheme keys | some scheme and acquirer signing keys | depends on scheme; card-present EMV is mostly symmetric | reasoned |
 | Git commit / tag signing (GPG) | provenance of source | forged releases, poisoned tags | reasoned |
-| SSH user and host keys | server identity, deploy access | MITM on first connect; forged host keys in `known_hosts`? no — pinned keys survive | measured per estate by `credential-audit/audit_ssh.py` |
+| SSH user and host keys | server identity, deploy access | MITM on first connect; forged host keys in `known_hosts`? no, pinned keys survive | measured per estate by `credential-audit/audit_ssh.py` |
 
 ## 3. Explicitly not affected
 
-Useful for scoping the blast radius — these do not break when RSA-2048 does:
+Useful for scoping the blast radius, these do not break when RSA-2048 does:
 
 - **WireGuard**, **Ed25519 SSH keys**, **ECDSA/EdDSA certificates and tokens**.
-- **AES-GCM/ChaCha20** confidentiality — symmetric keys are not derived from RSA in
+- **AES-GCM/ChaCha20** confidentiality, symmetric keys are not derived from RSA in
   TLS 1.3 (only authentication uses signatures).
-- **TOTP/HOTP** — HMAC-SHA1, no RSA. (SHA-1 there is a separate, much smaller issue.)
-- **Password hashing** (bcrypt, argon2, scrypt) — no RSA.
-- **Blockchain signatures** — ECDSA/EdDSA.
-- **TLS session resumption** with PSK — no fresh signature, but the original
+- **TOTP/HOTP**: HMAC-SHA1, no RSA. (SHA-1 there is a separate, much smaller issue.)
+- **Password hashing** (bcrypt, argon2, scrypt): no RSA.
+- **Blockchain signatures**: ECDSA/EdDSA.
+- **TLS session resumption** with PSK, no fresh signature, but the original
   handshake still needed one.
 
 ## 4. Why the surfaces compound
@@ -128,13 +128,13 @@ single shared dependency rather than a per-system key-size preference.
 - A CRQC timeline shorter than the certificate lifetimes in the table (many roots are
   valid past 2035; DKIM and DNSSEC keys have no expiry at all).
 - Evidence that a major validator (browser, resolver, mail provider) will start
-  refusing RSA-2048 — that converts a confidentiality problem into an availability one.
+  refusing RSA-2048, that converts a confidentiality problem into an availability one.
 
 ## 6. What to do with this map
 
 For each row: know your key size, know your rotation path, and prefer the migration
 that does not require the old key to stay valid. The cheapest wins are the ones that
-are pure configuration — but which configuration depends on what you believe about the
+are pure configuration, but which configuration depends on what you believe about the
 other curves. As of December 2026 the NSA advisory, read by Valsorda, points at 256-bit
 elliptic curves as the weaker link, not RSA. If you accept that reading, do not migrate
 RSA-2048 to P-256 or Ed25519 as the end state: use ML-DSA/ML-KEM where the software

@@ -95,7 +95,7 @@ pre code{background:none;padding:0;border:0;color:inherit;font-size:inherit}
 
 
 def fmt(n) -> str:
-    return "—" if n is None else f"{n:,}"
+    return "n/a" if n is None else f"{n:,}"
 
 
 def load(path: Path) -> dict:
@@ -190,28 +190,27 @@ def build(out: Path, generated: str) -> None:
     body = f"""
 <h1>What breaks if RSA-2048 falls</h1>
 <p class=lede>Not a thought experiment about factoring. A measurement of which parts of the
-public key infrastructure still rest on 2048-bit RSA — and how much is still valid behind it.</p>
+public key infrastructure still rest on 2048-bit RSA, and how much is still valid behind it.</p>
 
 <h2>Why this exists</h2>
 <p>This site exists to answer one question concretely: <b>if 2048-bit RSA were forgeable
 today, what is actually at risk?</b> Three documents set the context, in the order they matter:</p>
 
 <ol class="cites">
-  <li><a href="https://cirg.org/statements/1/">CIRG — Initial Assessment of Anthropic's Findings
+  <li><a href="https://cirg.org/statements/1/">CIRG, Initial Assessment of Anthropic's Findings
   on Lattice Cryptography</a> <span class=pill>30 Nov 2026</span><br>
   Anthropic's quantum quasi-polynomial attack on certain module-lattice problems is assessed as
   requiring <em>galactic</em> computation when applied to ML-KEM and ML-DSA at current parameters,
   with no improvement to classical attacks. It reinforces the migration rather than breaking a
   deployed standard today.</li>
 
-  <li><a href="https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/">NSA —
-  “NSA advises immediate transition to post-quantum cryptography to protect national security”</a>
+  <li><a href="https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/">NSA, “NSA advises immediate transition to post-quantum cryptography to protect national security”</a>
   <span class=pill>Dec 2026</span><br>
   National Security Systems owners, operators and vendors are told to accelerate the transition
   immediately: <em>“Organizations must prioritize the transition to PQC before outdated systems
   can be exploited.”</em></li>
 
-  <li><a href="https://words.filippo.io/nsa-advisory/">Filippo Valsorda — What to Make of the NSA
+  <li><a href="https://words.filippo.io/nsa-advisory/">Filippo Valsorda, What to Make of the NSA
   Advisory</a> <span class=pill>2 Dec 2026</span><br>
   Reads the advisory as: 256-bit elliptic curves (P-256, X25519/Ed25519) are likely broken or
   significantly weaker than believed; RSA and P-384 <em>might</em> be fine as an interim solution;
@@ -220,7 +219,7 @@ today, what is actually at risk?</b> Three documents set the context, in the ord
 
 <div class=note><b>None of these says RSA-2048 is broken.</b> That is precisely the gap: the
 advisories tell you to move, and give you a direction, but not what your own estate depends on.
-This repository measures the dependency — CA issuance, DNSSEC, DKIM, OIDC, TLS chains — so the
+This repository measures the dependency (CA issuance, DNSSEC, DKIM, OIDC, TLS chains), so the
 answer is a number with an evidence URL, not a feeling.</div>
 
 <div class="grid">
@@ -232,7 +231,7 @@ answer is a number with an evidence URL, not a feeling.</div>
   <div class="card"><div class=n>{dkim.get('affected', 0)}</div><div class=l>DKIM records at RSA ≤2048 (of {dkim.get('records', 0)} found)</div></div>
 </div>
 
-<div class=note>Roots do not issue end-entity certificates — they issue intermediates, and the
+<div class=note>Roots do not issue end-entity certificates. They issue intermediates, and the
 intermediates issue the leaves. Counting only what a root signs directly understates the
 exposure by roughly four orders of magnitude; the first number on this page walks one level
 into the child CAs.</div>
@@ -245,7 +244,7 @@ into the child CAs.</div>
 <h2>Why it compounds</h2>
 <p>These are not independent surfaces. One actor with a 2048-bit forgery capability can sign a
 DNSSEC delegation for a domain, sign its mail with a forged DKIM key, mint an OIDC token for its
-users, and issue a certificate for its hostname — four full compromises, none of which requires
+users, and issue a certificate for its hostname. Four full compromises, none of which requires
 touching the target's infrastructure.</p>
 
 <h2>What breaks, and what to change</h2>
@@ -281,7 +280,7 @@ change from the outside. The full instructions are in <a href="guidance.html">Gu
             f"<td class=num><b>{fmt(v.get('unexpired_subtree') or v.get('unexpired_total'))}</b></td>"
             f"<td><a href='https://crt.sh/?caid={v.get('caid')}'>crt.sh</a></td></tr>"
         )
-    unresolved_rows = "".join(f"<li>{html.escape(v.get('subject', '?'))} — {html.escape((v.get('error') or v.get('status') or ''))}</li>"
+    unresolved_rows = "".join(f"<li>{html.escape(v.get('subject', '?'))}: {html.escape((v.get('error') or v.get('status') or ''))}</li>"
                               for v in unresolved)
     body = f"""
 <h1>Certificate Authorities</h1>
@@ -307,7 +306,7 @@ reported rather than guessed:</p>
 <p>For each CA: search crt.sh for its name, read the CA ID crt.sh assigns to the certificate
 itself, then require that the CA page's subject DN, key algorithm and key size match the local
 certificate before accepting a number. Expired certificates are excluded at both levels.
-Precertificates are recorded separately and not summed — crt.sh logs both the precertificate and
+Precertificates are recorded separately and not summed, because crt.sh logs both the precertificate and
 the final certificate, so adding them double-counts.</p>
 <p>See <a href="method.html">Method</a> for the full procedure and its limits.</p>
 """
@@ -315,10 +314,10 @@ the final certificate, so adding them double-counts.</p>
 
     # ---------- surface ----------
     def keys_desc(keys: list[dict]) -> str:
-        return ", ".join(f"{k['role']} {k['algorithm']}-{k['bits']}" for k in keys) or "—"
+        return ", ".join(f"{k['role']} {k['algorithm']}-{k['bits']}" for k in keys) or "n/a"
 
     def oidc_desc(keys: list[dict]) -> str:
-        return ", ".join(f"{k['kty']}-{k['bits']}" for k in keys[:5]) or "—"
+        return ", ".join(f"{k['kty']}-{k['bits']}" for k in keys[:5]) or "no keys"
 
     dns_rows = "".join(
         "<tr><td>%s</td><td>%s</td><td class=%s>%s</td></tr>" % (
@@ -343,7 +342,7 @@ tokens and TLS chains. Each row below was measured against live data.</p>
 
 <h2>DNSSEC</h2>
 <p>The root zone's KSK <em>and</em> ZSK are <code>RSASHA256-2048</code>. Forge the KSK and you can
-re-sign the delegation for an entire TLD — no CA, no certificate, no browser warning.</p>
+re-sign the delegation for an entire TLD with no CA, no certificate and no browser warning.</p>
 <div class=grid>
  <div class="card hot"><div class=n>{dns.get('zones_affected', 0)}/{dns.get('zones_total', 0)}</div><div class=l>zones on RSA ≤2048 or SHA-1</div></div>
  <div class=card><div class=n>{dns.get('zones_with_rsa', 0)}</div><div class=l>zones signed with RSA at all</div></div>
@@ -405,7 +404,7 @@ and how to verify it, is <a href="https://github.com/ai-anant/broken-rsa-2048-hy
 <h1>Check your own organisation</h1>
 <p class=lede>Everything on this site is produced by scripts in the repository. They are
 dependency-light (Python 3, <code>cryptography</code>, <code>requests</code>,
-<code>dnspython</code>) and read-only — nothing here touches a system you do not point it at.</p>
+<code>dnspython</code>) and read-only. Nothing here touches a system you do not point it at.</p>
 
 <table><thead><tr><th>tool</th><th>question it answers</th><th>run it</th></tr></thead>
 <tbody>{tool_rows}</tbody></table>
@@ -419,7 +418,7 @@ records unreachable hosts instead of retrying them into a false negative.</li>
 <li><code>ct_volume.py</code> talks to a free public service (crt.sh). It spaces requests, caches
 responses for 48h, measures only what is stale, and keeps an evidence URL per number. Do not raise
 <code>--workers</code> on it; do not run it in a loop.</li>
-<li>None of the credential audits verify signatures — they decode and measure. A token that fails
+<li>None of the credential audits verify signatures. They decode and measure. A token that fails
 these checks may still be valid for its issuer.</li>
 </ul>
 
@@ -444,7 +443,7 @@ map</a> lays out.</p>
     check_body = f"""
 <h1>Check a key in your browser</h1>
 <p class=lede>Paste a certificate, JWT, JWKS, SSH public key, DKIM record or DNSKEY line.
-Everything is parsed by JavaScript in this page — no request is made, nothing is sent
+Everything is parsed by JavaScript in this page. No request is made, nothing is sent
 anywhere, and there is no server-side step to trust.</p>
 
 <textarea id="input" spellcheck="false" placeholder="-----BEGIN CERTIFICATE-----
@@ -477,14 +476,14 @@ or: 257 3 8 AwEAAaz/tAm8…   (a DNSKEY rdata line)"></textarea>
 
 <div class=note>This mirrors the Python in <code>credential-audit/</code> and
 <code>surface/</code>. Two differences are deliberate: it cannot verify a signature, and it
-cannot reach your internal hosts — for a fleet you still want
+cannot reach your internal hosts, so for a fleet you still want
 <code>audit_fleet.py</code>. If you want the same logic without pasting material into a
 page, run the scripts locally.</div>
 
 <h2>Why a browser check is the right shape here</h2>
 <p>The question "is this key 2048-bit RSA" needs the bytes, not a service. Parsing DER and
 JWK in the page means the answer works offline, on a plane, on a customer's laptop, with
-the same code path as the repository — and no third party ever sees the token you paste.</p>
+the same code path as the repository, and no third party ever sees the token you paste.</p>
 """
     (out / "check.html").write_text(page("Check a key in your browser", check_body, "check.html", generated))
     shutil.copy(ROOT / "site/check.js", out / "check.js")
@@ -503,6 +502,20 @@ the same code path as the repository — and no third party ever sees the token 
                 bad.append(f"{f.name}: {token}")
     if bad:
         raise SystemExit("absolute root-relative links would 404 on a project page: " + ", ".join(bad))
+
+    # ---------- gate: writing style (site copy and the docs it renders) ----------
+    import style as _style  # local module, same directory
+
+    problems: list[str] = []
+    for f in sorted(out.glob("*.html")):
+        problems += _style.check(f)
+    docs = [ROOT / "README.md", ROOT / "HYPOTHESIS.md", ROOT / "METHODOLOGY.md"]
+    docs += sorted((ROOT / "surface").glob("*.md"))
+    for f in docs:
+        problems += _style.check(f)
+    if problems:
+        print("\n".join(problems[:15]))
+        raise SystemExit(f"{len(problems)} style problem(s): fix before the site is published")
 
 
 def main() -> int:

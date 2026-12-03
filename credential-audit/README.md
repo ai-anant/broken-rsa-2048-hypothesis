@@ -23,7 +23,7 @@ python audit_ssh.py --scan /home --json > ssh-audit.json
 - Key size is read **without the passphrase** (the public half is embedded in
   `openssh-key-v1` files), so encrypted keys are still classified.
 - Reports key type, size, encryption state and the file:line for every entry.
-- `sshd_config` is checked for `ssh-rsa` (SHA-1 signatures), group1-SHA1 KEX, 3DES,
+- `sshd_config` is checked for `ssh-rsa` (SHA-1 signatures): group1-SHA1 KEX, 3DES,
   RC4, MD5 MACs, empty passwords, root login.
 - Exit code 1 when anything at or above `--fail-on` (default `high`) is found.
 
@@ -43,7 +43,7 @@ python audit_jwt.py --token "$TOKEN" --jwks https://issuer.example.com/jwks
 python audit_jwt.py --file tokens.txt --key public.pem --json
 ```
 
-A JWT alone cannot tell you its key size — `RS256` means "RSA + SHA-256", not
+A JWT alone cannot tell you its key size, `RS256` means "RSA + SHA-256", not
 "2048 bits". Supply `--jwks` (URL or file) or `--key` (PEM). Without it the script
 reports `medium` instead of guessing.
 
@@ -80,7 +80,7 @@ python audit_x509.py --hosts-file hosts.txt --json
 
 A leaf signed by a forgeable intermediate is forgeable, so the whole chain is walked
 and each certificate is scored. Also reports negotiated protocol, signature hash
-(SHA-1), expiry and chain depth.
+(SHA-1): expiry and chain depth.
 
 ## Shared output contract
 
@@ -89,7 +89,7 @@ Every script:
 - prints a human table by default, `--json` for machine consumption;
 - uses the same severity scale (`critical` > `high` > `medium` > `low` > `info` > `ok`);
 - exits non-zero at or above `--fail-on` (default `high`) so it composes in CI;
-- never prints secrets — fingerprints, sizes and verdicts only.
+- never prints secrets, fingerprints, sizes and verdicts only.
 
 ## Limits
 

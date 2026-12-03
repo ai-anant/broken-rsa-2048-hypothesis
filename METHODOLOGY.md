@@ -7,7 +7,7 @@ this document explains the choices and, more importantly, the limits.
 
 ## 1. Trust store
 
-**Source.** `https://curl.se/ca/cacert.pem` — the bundle curl actually ships, derived
+**Source.** `https://curl.se/ca/cacert.pem`, the bundle curl actually ships, derived
 from Mozilla's root program. `--bundle PATH` measures a local store instead
 (`/etc/ssl/certs/ca-certificates.crt` on Debian-like systems).
 
@@ -17,7 +17,7 @@ distribution. The bundle hash makes every number attributable to an exact input.
 **Deduplication.** Certificates are deduplicated by SHA-256. A bundle can carry the
 same CA twice with different cross-signatures; counting both would inflate H1.
 
-**Roles.** `root` if subject == issuer (self-signed), otherwise `intermediate`. The
+**Roles.** `root` if subject == issuer (self-signed): otherwise `intermediate`. The
 curl bundle contains only roots today; the intermediate path exists because other
 bundles do not.
 
@@ -40,7 +40,7 @@ crt.sh has no "certificates issued by CA X" API. The parameter that filters by i
 2. `?id=<cert id>` → the page prints `Subject: (CA ID: N)` when the certificate is
    itself registered as a CA.
 3. Also mined from step 1: rows whose `issuer_name` equals our subject DN carry
-   `issuer_ca_id` — that is the CA record for the issuer.
+   `issuer_ca_id`, that is the CA record for the issuer.
 4. `?caid=N` → subject DN, public key algorithm, key size, and the **Population**
    table (unexpired / expired / total certificates issued by this CA).
 
@@ -82,7 +82,7 @@ subtree = direct + Σ(unexpired certificates issued by each child CA)
   attacker value: no current client accepts them.
 - **Precertificates are counted separately and not added.** crt.sh logs both the
   precertificate and the final certificate, so summing them double counts. Amazon RSA
-  2048 M01 shows 6.7M unexpired certificates and 61.5M unexpired precertificates — the
+  2048 M01 shows 6.7M unexpired certificates and 61.5M unexpired precertificates, the
   precerts are log noise, not extra certificates.
 - **Revoked certificates are not excluded.** crt.sh does not expose revocation status in
   the aggregate view. This over-counts. That is the right direction to be wrong in when
@@ -111,14 +111,14 @@ runs and is visible as `measured X/Y` in the report.
 
 ## 4. Credential audits
 
-These analyse material you supply — they do not discover it on the internet.
+These analyse material you supply, they do not discover it on the internet.
 
 | script | input | what it establishes |
 |--------|-------|---------------------|
 | `audit_ssh.py` | key files, `authorized_keys`, `known_hosts`, `sshd_config` | key type and size without needing passphrases; SHA-1 `ssh-rsa` and weak KEX/ciphers |
 | `audit_jwt.py` | token, plus `--jwks`/`--key` | algorithm family and the verifier's actual key size |
 | `audit_oauth.py` | token, issuer, secret | opaque-token semantics via RFC 7662 introspection; provider signing algorithms and JWKS sizes; client-secret strength |
-| `audit_x509.py` | `host:port` list | every certificate in the served chain, not just the leaf |
+| `audit_x509.py` | `host:port` list | every certificate in the served chain, including the leaf |
 
 **Key sizes are not derivable from a JWT alone.** A `RS256` token says "RSA with
 SHA-256", not "2048 bits". Without `--jwks` or `--key` the script reports `medium`

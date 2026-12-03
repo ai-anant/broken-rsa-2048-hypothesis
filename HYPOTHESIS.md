@@ -14,23 +14,22 @@ infrastructure we have, prompted by three documents that all say "move" without 
 what is at stake:
 
 - [CIRG's assessment of Anthropic's lattice findings](https://cirg.org/statements/1/)
-  (30 Nov 2026) — the new quantum attack is asymptotic and *galactic* in cost at
+  (30 Nov 2026): the new quantum attack is asymptotic and *galactic* in cost at
   standardised parameters; no classical improvement; migration confirmed, standards not
   broken.
 - [The NSA advisory](https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/)
-  (Dec 2026) — accelerate to PQC immediately, before "outdated systems can be exploited".
-- [Valsorda's reading of it](https://words.filippo.io/nsa-advisory/) (2 Dec 2026) —
-  256-bit EC likely weaker than believed, RSA/P-384 possibly an interim, ML-DSA/ML-KEM
+  (Dec 2026): accelerate to PQC immediately, before "outdated systems can be exploited".
+- [Valsorda's reading of it](https://words.filippo.io/nsa-advisory/) (2 Dec 2026), 256-bit EC likely weaker than believed, RSA/P-384 possibly an interim, ML-DSA/ML-KEM
   the destination.
 
 If the EC reading is correct, the answer to "what should I migrate to" is not
-"Ed25519" — which is why the recommendations in this repository separate *removing
+"Ed25519", which is why the recommendations in this repository separate *removing
 1024-bit keys and SHA-1* (uncontroversial) from *choosing the replacement curve* (open).
 The unmeasured surfaces are listed in [surface/SURFACE.md](surface/SURFACE.md) §2.
 
 ---
 
-## H1 — A non-trivial share of trusted CAs use RSA ≤2048
+## H1: A non-trivial share of trusted CAs use RSA ≤2048
 
 **Claim.** Between 10% and 30% of the distinct certificates in curl's CA bundle have
 an RSA public key of 2048 bits or fewer.
@@ -46,13 +45,13 @@ until they are removed. The bundle is a snapshot of history, not of current prac
 
 ---
 
-## H2 — Those CAs still have unexpired certificates in circulation
+## H2: Those CAs still have unexpired certificates in circulation
 
 **Claim.** RSA ≤2048 CAs collectively have thousands of unexpired certificates whose
 signature chain depends on them.
 
 **Measurement.** `ca-analysis/ct_volume.py` against Certificate Transparency
-(crt.sh), counting only unexpired certificates per CA.
+(crt.sh): counting only unexpired certificates per CA.
 
 **Falsified if.** The total unexpired count behind measured RSA ≤2048 CAs is under
 1,000, or if most measured CAs return zero.
@@ -62,7 +61,7 @@ sub-CA keeps issuing. Expiry cleans up old leaves but not the intermediates.
 
 ---
 
-## H3 — Exposure is concentrated in the intermediate layer
+## H3: Exposure is concentrated in the intermediate layer
 
 **Claim.** For any given root, the number of unexpired certificates directly issued
 by the root is much smaller than the number reachable through its intermediates.
@@ -71,7 +70,7 @@ by the root is much smaller than the number reachable through its intermediates.
 measured root `ct_volume.py` also walks one level down: crt.sh lists the CA's **Child
 CAs**, and each child's unexpired count is added. `subtree = direct + Σ(children)`.
 
-**Falsified if.** The subtree/direct ratio is close to 1 — i.e. roots sign leaves
+**Falsified if.** The subtree/direct ratio is close to 1, i.e. roots sign leaves
 themselves, or their children issue at the same rate as the root.
 
 **Why it matters.** It changes remediation: rotating a root is a decade-long program;
@@ -79,13 +78,13 @@ rotating an intermediate is a 90-day one. If the risk lives in intermediates, th
 is cheaper than it looks.
 
 **Status.** Measured, one level deep. Amazon Root CA 1 signs 40 certificates directly;
-its child Amazon RSA 2048 M01 alone carries 6.6M unexpired certificates — a ratio of
+its child Amazon RSA 2048 M01 alone carries 6.6M unexpired certificates, a ratio of
 ~165,000:1. Depth-2 (sub-CAs below an intermediate) is not walked, so every subtree
 figure is a lower bound.
 
 ---
 
-## H4 — The same weakness is present outside the CA system
+## H4: The same weakness is present outside the CA system
 
 **Claim.** RSA ≤2048 is still common in deployed SSH keys, JWT/OIDC signing keys and
 live TLS chains, at rates high enough to matter for anyone rotating credentials.
@@ -100,7 +99,7 @@ find it only in explicitly legacy systems already scheduled for removal.
 libraries default to RS256. DNSSEC's root KSK is RSA-2048 by design. All of them
 encourage 2048-bit keys because that is the smallest size every verifier accepts.
 
-**Status — measured (2026-11-30).** Same weakness, different systems:
+**Status, measured (2026-11-30).** Same weakness, different systems:
 
 - DNSSEC: root KSK and ZSK both `RSASHA256-2048`; 12/23 zones RSA ≤2048; eight TLDs
   still on RSA-1024 ZSKs.
@@ -109,14 +108,14 @@ encourage 2048-bit keys because that is the smallest size every verifier accepts
 - TLS: 114/193 reachable top-300 hosts carry RSA-2048 somewhere in the chain.
 
 H4 is confirmed for every surface measured so far. What remains unknown is the size of
-the unmeasured surfaces in [surface/SURFACE.md](surface/SURFACE.md) §2 — code
+the unmeasured surfaces in [surface/SURFACE.md](surface/SURFACE.md) §2, code
 signing, firmware, VPN, smart cards, document signing.
 
 ---
 
 ## What would change the conclusion
 
-- A CRQC timeline measured in decades, not years: then H1–H4 are true but not urgent.
+- A CRQC timeline measured in decades, not years: then H1 to H4 are true but not urgent.
 - A standardised migration to ML-DSA / SLH-DSA with hybrid certificates deployed at
   the root and intermediate layers: then the counts fall below the falsification
   thresholds on their own.
