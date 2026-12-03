@@ -122,9 +122,9 @@ deeper trees are lower bounds.
 
 ## First snapshot (2026-11-30)
 
-Measured from `https://curl.se/ca/cacert.pem` (bundle `427c064216761a1e…`):
+Measured from `https://curl.se/ca/cacert.pem` (bundle `427c064216761a1e…`, since replaced: the bundle went to 113 certificates on 3 December, dropping five RSA-4096 roots):
 
-- **118** unique CA certificates: **20 RSA-2048**, 59 RSA-4096, 39 EC
+- **113** unique CA certificates today: **20 RSA-2048**, 54 RSA-4096, 39 EC
 - **18 of 20** RSA-2048 roots resolved and verified against crt.sh
 - **608** certificates signed directly by those roots
 - **14,328,896** unexpired certificates reachable through them one level down, the

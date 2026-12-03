@@ -107,7 +107,7 @@ def load(path: Path) -> dict:
     return json.loads(path.read_text()) if path.exists() else {}
 
 
-def page(title: str, body: str, active: str, generated: str) -> str:
+def page(title: str, body: str, active: str, generated: str, data_dates: str = "") -> str:
     nav = "".join(
         f'<a href="{href}"{" class=on" if href == active else ""}>{label}</a>' for href, label in NAV
     )
@@ -123,7 +123,7 @@ def page(title: str, body: str, active: str, generated: str) -> str:
 </div></header>
 <main class="wrap">{body}</main>
 <footer><div class="wrap">
-Measured {generated} from curl's bundle, Certificate Transparency, DNS, OIDC discovery and live TLS chains. Every number traces to a commit. A dependency map, not a claim that RSA-2048 is broken.
+Data captured {data_dates}. Page built {generated}. Sources: curl's bundle, Certificate Transparency, DNS, OIDC discovery and live TLS chains. Every number traces to a commit. A dependency map, not a claim that RSA-2048 is broken.
 </div></footer></body></html>"""
 
 
@@ -175,6 +175,14 @@ def build(out: Path, generated: str) -> None:
     truncated = sum(1 for v in ok if v.get("children_truncated"))
     counts = inv.get("counts", {})
 
+    stamps = {str(d.get("generated_at", ""))[:10] for d in
+              (inv, load(ROOT / "ca-analysis/data/ct_volume.json"), load(ROOT / "surface/data/dnssec.json"),
+               load(ROOT / "surface/data/dkim.json"), load(ROOT / "surface/data/oidc.json"),
+               load(ROOT / "surface/data/tls_fleet.json"))}
+    stamps.discard("")
+    dates = sorted(stamps)
+    data_dates = (" and ".join(dates) if len(dates) <= 2 else ", ".join(dates)) if dates else "unknown"
+
     out.mkdir(parents=True, exist_ok=True)
     (out / "style.css").write_text(CSS)
 
@@ -215,11 +223,11 @@ estate closer to a PQC-compliant posture.</p>
 <p>Some of the migration is blocked by the ecosystem rather than by intent: PQC signatures do
 not fit in cookies or common header limits, public CAs do not issue PQC certificates, and
 identity providers do not sign with PQC. Those limits are set out in
-<a href="guidance.html#ecosystem-limits">What cannot be done yet</a>, with credit to the
-thread that listed them.</p>
+<a href="guidance.html#ecosystem-limits">Ecosystem limits</a>, with credit to the thread that
+listed them, and the surfaces with no upgrade path at all are dated and listed separately.</p>
 
 <div class="grid">
-  <div class="card hot"><div class=n>{fmt(subtree)}</div><div class=l>unexpired certificates behind RSA-2048 roots, one level into their child CAs</div></div>
+  <div class="card hot"><div class=n>{fmt(subtree)}</div><div class=l>unexpired certificates behind the {len(ok)} measured RSA-2048 roots, one level into their child CAs</div></div>
   <div class="card"><div class=n>{counts.get('rsa_affected', 0)}/{counts.get('total_unique', 0)}</div><div class=l>CAs in curl's trust store using RSA-2048</div></div>
   <div class="card hot"><div class=n>{dns.get('zones_affected', 0)}/{dns.get('zones_total', 0)}</div><div class=l>DNSSEC zones on RSA ≤2048 or SHA-1</div></div>
   <div class="card hot"><div class=n>{oidc.get('issuers_with_rsa2048', 0)}/{oidc.get('issuers_readable', 0)}</div><div class=l>identity providers signing with RSA-2048</div></div>
@@ -253,7 +261,7 @@ thread that listed them.</p>
 <table><thead><tr><th>domain</th><th>weak links</th><th>chain</th></tr></thead><tbody>{fleet_hosts}</tbody></table>
 <p><a href="surface.html">All surface measurements</a></p>
 """
-    (out / "index.html").write_text(page("Overview", body, "index.html", generated))
+    (out / "index.html").write_text(page("Overview", body, "index.html", generated, data_dates))
 
     # ---------- CA ----------
     rows = ""
@@ -292,7 +300,7 @@ thread that listed them.</p>
 <p>Each CA is matched by subject, key algorithm and key size, then read from its crt.sh population table. Expired certificates are excluded. Precertificates are recorded but not summed, because they duplicate the final certificate.</p>
 <p><a href="method.html">Method and limits</a></p>
 """
-    (out / "ca.html").write_text(page("Certificate Authorities", body, "ca.html", generated))
+    (out / "ca.html").write_text(page("Certificate Authorities", body, "ca.html", generated, data_dates))
 
     # ---------- surface ----------
     def keys_desc(keys: list[dict]) -> str:
@@ -319,7 +327,7 @@ thread that listed them.</p>
     )
     body = f"""
 <h1>The full surface</h1>
-<p class=lede>Certificates are one dependency. RSA-2048 also signs DNS, mail and identity tokens. Every row below is measured.</p>
+<p class=lede>Certificates are one dependency. RSA-2048 also signs DNS, mail and identity tokens. Every row below was measured on the date in the footer.</p>
 
 <h2>DNSSEC</h2>
 <p>The root KSK and ZSK are both RSASHA256-2048. A forged KSK re-signs a TLD delegation with no CA and no browser warning.</p>
@@ -330,7 +338,7 @@ thread that listed them.</p>
 <table><thead><tr><th>zone</th><th>keys</th><th>verdict</th></tr></thead><tbody>{dns_rows}</tbody></table>
 
 <h2>DKIM</h2>
-<p>Selectors are not enumerable, so common ones were probed. Every key found is RSA ≤2048. The base64 prefix gives the size: <code>MIGfMA0</code> is 1024, <code>MIIBIjAN</code> is 2048.</p>
+<p>Selectors are not enumerable, so common ones were probed. Every key found in this sample is RSA ≤2048. The base64 prefix gives the size: <code>MIGfMA0</code> is 1024, <code>MIIBIjAN</code> is 2048.</p>
 <table><thead><tr><th>domain</th><th>selector</th><th>key</th></tr></thead><tbody>{dkim_rows}</tbody></table>
 
 <h2>OIDC and JWT</h2>
@@ -345,13 +353,13 @@ thread that listed them.</p>
 <h2>Not measured yet</h2>
 <p>Code signing, package repository keys, UEFI, TPM, IPsec, EAP-TLS, PKINIT, smart cards and document signatures. The map is <a href="https://github.com/ai-anant/broken-rsa-2048-hypothesis/blob/main/surface/SURFACE.md">SURFACE.md</a>.</p>
 """
-    (out / "surface.html").write_text(page("The full surface", body, "surface.html", generated))
+    (out / "surface.html").write_text(page("The full surface", body, "surface.html", generated, data_dates))
 
     # ---------- hygiene, hypothesis, method, tools ----------
-    (out / "hygiene.html").write_text(page("10-minute hygiene", md(ROOT / "surface/HYGIENE.md"), "hygiene.html", generated))
-    (out / "guidance.html").write_text(page("What breaks, and what to change", md(ROOT / "surface/GUIDANCE.md"), "guidance.html", generated))
-    (out / "method.html").write_text(page("Method", md(ROOT / "METHODOLOGY.md"), "method.html", generated))
-    (out / "hypothesis.html").write_text(page("Hypothesis", md(ROOT / "HYPOTHESIS.md"), "method.html", generated))
+    (out / "hygiene.html").write_text(page("10-minute hygiene", md(ROOT / "surface/HYGIENE.md"), "hygiene.html", generated, data_dates))
+    (out / "guidance.html").write_text(page("What breaks, and what to change", md(ROOT / "surface/GUIDANCE.md"), "guidance.html", generated, data_dates))
+    (out / "method.html").write_text(page("Method", md(ROOT / "METHODOLOGY.md"), "method.html", generated, data_dates))
+    (out / "hypothesis.html").write_text(page("Hypothesis", md(ROOT / "HYPOTHESIS.md"), "method.html", generated, data_dates))
 
     tools = [
         ("ca-analysis/ca_inventory.py", "Which CAs in a trust store are RSA ≤2048, and what is the key-size mix?", "python ca_inventory.py --source curl"),
@@ -387,7 +395,7 @@ thread that listed them.</p>
 
 <p>Rank by what an attacker gains. A DKIM key forges mail for one domain. An intermediate forges every leaf beneath it.</p>
 """
-    (out / "tools.html").write_text(page("Check your own organisation", tools_body, "tools.html", generated))
+    (out / "tools.html").write_text(page("Check your own organisation", tools_body, "tools.html", generated, data_dates))
 
     # ---------- in-browser checker ----------
     dkim_sample = ""
@@ -431,7 +439,7 @@ or: 257 3 8 AwEAAaz/tAm8…   (a DNSKEY rdata line)"></textarea>
 
 <div class=note>It cannot verify a signature and cannot reach your hosts. For a fleet, run <code>audit_fleet.py</code>.</div>
 """
-    (out / "check.html").write_text(page("Check a key in your browser", check_body, "check.html", generated))
+    (out / "check.html").write_text(page("Check a key in your browser", check_body, "check.html", generated, data_dates))
     # Content-hashed filename: a deploy busts the CDN cache without a query string.
     js_bytes = (ROOT / "site/check.js").read_bytes()
     js_name = f"check.{hashlib.sha256(js_bytes).hexdigest()[:10]}.js"

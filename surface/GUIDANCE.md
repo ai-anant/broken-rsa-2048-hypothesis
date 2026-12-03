@@ -24,9 +24,10 @@ The list below follows a thread by [@manicode](https://x.com/manicode/status/212
 These are ecosystem constraints rather than missing intent, and they are why this page separates
 what to change now from what has to wait.
 
-**1. PQC-signed JWTs do not fit in cookies.** An ML-DSA-65 signature is 3,309 bytes and its
-public key 1,952. A signed token with a key id, issuer, subject and claims passes 5 KB before
-base64 padding, against a 4 KB per-cookie limit in browsers.
+**1. PQC-signed JWTs do not fit in cookies.** An ML-DSA-65 signature is 3,309 bytes, which
+becomes 4,412 characters once base64url encoded, before any header or claim is added. A
+signed token with a key id, issuer, subject and expiry passes the 4 KB per-cookie limit in
+browsers.
 
 **2. Public CAs do not issue PQC certificates.** No WebPKI CA signs ML-DSA at the time of
 writing, and the CA/Browser Forum work is still in progress. You cannot buy a PQC certificate
@@ -73,8 +74,9 @@ curl -vI --curves X25519MLKEM768 https://your-site.example 2>&1 | grep "SSL conn
 
 Measured on 3 December 2026: this site returns `TLSv1.3 / TLS_AES_128_GCM_SHA256 /
 X25519MLKEM768 / RSASSA-PSS`, and cloudflare.com returns the same group with `id-ecPublicKey`
-authentication. The key exchange is post-quantum and the authentication is not. Traffic
-recorded today cannot be decrypted later, while a forged certificate today is still possible.
+authentication. The key exchange is post-quantum and the authentication is not. Traffic recorded from a
+session that used this group cannot be decrypted later by a quantum adversary, while a forged
+certificate today is still possible.
 
 You need curl built against OpenSSL 3.5 or later. The curl shipped with macOS predates it.
 
@@ -139,7 +141,7 @@ finding, because some of these will be wrong within a year.
 | Session cookies holding signed tokens | 4 KB per-cookie browser limit against a roughly 5 KB ML-DSA-65 JWT | keep HMAC or ES256 cookies, or hold the token server side |
 | Bearer tokens in HTTP headers | 8 KB header buffers in nginx, 8,190 bytes per field in Apache, plus gateway and WAF ceilings | prefer opaque references over self-contained tokens |
 | GitHub SSH keys | GitHub accepts a limited set of key types, so an ML-DSA key cannot be uploaded | use `ssh-mldsa44-ed25519` for hosts you control, keep Ed25519 for GitHub |
-| FIDO2 and YubiKey authenticators | no shipping hardware token supports post-quantum keys | stay on classical FIDO2, plan for firmware and re-enrolment |
+| FIDO2 and YubiKey authenticators | no shipping hardware token supports post-quantum keys as of this date | stay on classical FIDO2, plan for firmware and re-enrolment |
 | Cloud KMS | partial ML-DSA signing, rarer ML-KEM decapsulation, uneven key wrapping and audit support | keep keys classical and design the application for crypto-agility |
 | Browser TLS authentication | post-quantum certificate authentication in TLS is experimental at browser and CDN edge | rely on hybrid key exchange for confidentiality, which works today |
 
@@ -295,6 +297,11 @@ openssl s_client -connect example.com:443 -servername example.com -cipher 'kRSA'
 ```
 
 The last command must fail. If it returns a cipher, static RSA key exchange is still enabled.
+
+Two mitigations belong beside the certificate change. Monitor Certificate Transparency for
+your domains, because a forged certificate is logged even when nobody revokes it, and use
+DANE/TLSA where you control both ends, since a pinned hash in DNS does not depend on the
+certificate being unforgeable.
 
 **Tools.** `openssl` 3.5 or later. `surface/audit_fleet.py` for many hosts at once.
 

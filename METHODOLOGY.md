@@ -104,8 +104,9 @@ under load. The client therefore:
   without re-querying anything.
 
 A full pass over ~20 affected CAs takes tens of minutes. The GitHub Action uses
-`--limit` so one run never exceeds the job budget; coverage completes over several
-runs and is visible as `measured X/Y` in the report.
+`--limit` and `--budget-minutes`, checked between CAs, so a run stops near the job budget
+rather than inside it; coverage completes over several runs and is visible as `measured X/Y`
+in the report.
 
 ---
 
