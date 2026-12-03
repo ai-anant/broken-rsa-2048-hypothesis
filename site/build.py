@@ -15,6 +15,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import hashlib
 import html
 import json
 import re
@@ -486,11 +487,12 @@ JWK in the page means the answer works offline, on a plane, on a customer's lapt
 the same code path as the repository, and no third party ever sees the token you paste.</p>
 """
     (out / "check.html").write_text(page("Check a key in your browser", check_body, "check.html", generated))
-    shutil.copy(ROOT / "site/check.js", out / "check.js")
-    # the JS is only needed by check.html; version the URL so a deploy busts the CDN cache
+    # Content-hashed filename: a deploy busts the CDN cache without a query string.
+    js_bytes = (ROOT / "site/check.js").read_bytes()
+    js_name = f"check.{hashlib.sha256(js_bytes).hexdigest()[:10]}.js"
+    (out / js_name).write_bytes(js_bytes)
     (out / "check.html").write_text(
-        (out / "check.html").read_text().replace(
-            "</body>", f'<script src="check.js?v={int(datetime.now().timestamp())}"></script></body>')
+        (out / "check.html").read_text().replace("</body>", f'<script src="{js_name}"></script></body>')
     )
 
     # ---------- gate: no absolute-root links ----------
