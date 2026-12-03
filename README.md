@@ -193,6 +193,15 @@ push made with `GITHUB_TOKEN` does not trigger other workflows.
 python site/build.py && python site/check_links.py site/dist   # build + link gate
 ```
 
+The build also runs `site/style.py`, which fails on the constructions the writing guide
+bans: em dashes, manufactured contrasts, American spelling outside quotations. Run it on
+its own to see the rule text:
+
+```bash
+python site/style.py            # site copy plus the docs
+python site/style.py README.md  # one file
+```
+
 If Pages ever falls back to branch mode, the deploy job fails with **0 steps** and no
 error log. Fix it explicitly before re-running:
 
