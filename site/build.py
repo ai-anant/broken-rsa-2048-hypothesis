@@ -212,6 +212,12 @@ and P-384 as an interim.</p>
 looks for the rest, counts what is exposed, and suggests configuration changes that move an
 estate closer to a PQC-compliant posture.</p>
 
+<p>Some of the migration is blocked by the ecosystem rather than by intent: PQC signatures do
+not fit in cookies or common header limits, public CAs do not issue PQC certificates, and
+identity providers do not sign with PQC. Those limits are set out in
+<a href="guidance.html#what-cannot-be-done-yet">What cannot be done yet</a>, with credit to the
+thread that listed them.</p>
+
 <div class="grid">
   <div class="card hot"><div class=n>{fmt(subtree)}</div><div class=l>unexpired certificates behind RSA-2048 roots, one level into their child CAs</div></div>
   <div class="card"><div class=n>{counts.get('rsa_affected', 0)}/{counts.get('total_unique', 0)}</div><div class=l>CAs in curl's trust store using RSA-2048</div></div>

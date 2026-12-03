@@ -4,11 +4,53 @@ This page lists configuration changes that reduce RSA-2048 exposure in systems y
 and the commands that prove the change took effect. It moves an estate closer to a
 PQC-compliant posture. It is not a compliance checklist and does not claim completeness.
 
+Some of this is blocked, not by will but by the ecosystem. Read [what cannot be done
+yet](#what-cannot-be-done-yet) before planning anything against a deadline.
+
 Every section has the same three parts. **Change** says what to edit, add or remove.
 **Validate** is a command that checks the running service from the client side. **Tools**
 names what you need, and the catalogue at the end says where to get it.
 
 [TOC]
+
+## What cannot be done yet
+
+The list below follows a thread by [@manicode](https://x.com/manicode/status/2128404406911782984).
+These are ecosystem constraints rather than missing intent, and they are why this page separates
+what to change now from what has to wait.
+
+**1. PQC-signed JWTs do not fit in cookies.** An ML-DSA-65 signature is 3,309 bytes and its
+public key 1,952. A signed token with a key id, issuer, subject and claims passes 5 KB before
+base64 padding, against a 4 KB per-cookie limit in browsers.
+
+**2. Public CAs do not issue PQC certificates.** No WebPKI CA signs ML-DSA at the time of
+writing, and the CA/Browser Forum work is still in progress. You cannot buy a PQC certificate
+for a public hostname.
+
+**3. Large tokens exceed header limits.** nginx defaults to 8 KB header buffers, Apache to
+8,190 bytes per request field, and load balancers, API gateways and WAFs add their own
+ceilings. A PQC-signed bearer token in an Authorization header hits those limits before it
+reaches your application.
+
+**4. PQC enlarges certificate chains.** Every ML-DSA-65 signature is 3,309 bytes against 256
+for RSA-2048, and every public key 1,952. A three-certificate chain grows by roughly 10 KB,
+which is bytes the client must fetch and parse on every connection.
+
+**5. Larger artifacts cost handshake bandwidth.** An X25519MLKEM768 key share is 1,216 bytes
+before any certificate is sent. Multiply that by connections per second and it becomes a
+capacity decision, and it lands on mobile networks first.
+
+**6. Cloud KMS support is incomplete.** ML-DSA signing is appearing in some providers, while
+ML-KEM decapsulation, key wrapping and audit parity lag behind. Your key stays where the HSM
+lets it stay.
+
+**7. Identity providers do not sign with PQC.** No mainstream IdP issues ML-DSA tokens, so a
+relying party that insists on PQC tokens has nowhere to get them.
+
+The practical reading is that hybrid key exchange and RSA-4096 are deployable today, DNSSEC
+algorithm changes are within your control, and internal PKI can move before anything public
+does. Public certificates, tokens and cookies wait on the ecosystem, and that is a matter of
+years rather than quarters.
 
 ## How to prioritise
 
