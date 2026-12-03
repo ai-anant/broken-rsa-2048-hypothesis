@@ -1,6 +1,6 @@
 # RSA-2048 dependency surface — measured rows
 
-Generated 2026-12-03 07:50 UTC. Map and reasoning: [surface/SURFACE.md](../surface/SURFACE.md).
+Generated 2026-12-03 08:15 UTC. Map and reasoning: [surface/SURFACE.md](../surface/SURFACE.md).
 
 ## TLS fleet
 
@@ -13,19 +13,19 @@ Generated 2026-12-03 07:50 UTC. Map and reasoning: [surface/SURFACE.md](../surfa
 |--------|-----------|-------|
 | microsoft.com | leaf, root | RSA-2048 → RSA-4096 → RSA-4096 → RSA-2048 |
 | facebook.com | intermediate | EC-256 → RSA-2048 |
-| amazonaws.com | leaf, intermediate, intermediate | RSA-2048 → RSA-2048 → RSA-2048 |
-| linkedin.com | leaf, intermediate, root | RSA-2048 → RSA-2048 → RSA-2048 |
-| azure.com | leaf | RSA-2048 → RSA-4096 → RSA-4096 |
 | fbcdn.net | leaf, intermediate | RSA-2048 → RSA-2048 |
-| twitter.com | leaf, intermediate | RSA-2048 → RSA-2048 → RSA-4096 |
-| appsflyersdk.com | leaf, intermediate, intermediate | RSA-2048 → RSA-2048 → RSA-2048 |
-| googlevideo.com | leaf, intermediate | RSA-2048 → RSA-2048 → RSA-4096 |
-| office.com | leaf | RSA-2048 → RSA-4096 → RSA-4096 |
-| live.com | leaf | RSA-2048 → RSA-4096 → RSA-4096 |
-| sharepoint.com | leaf | RSA-2048 → RSA-4096 → RSA-4096 |
-| amazon.com | leaf, intermediate, intermediate | RSA-2048 → RSA-2048 → RSA-2048 |
+| amazonaws.com | leaf, intermediate, intermediate | RSA-2048 → RSA-2048 → RSA-2048 |
 | instagram.com | intermediate | EC-256 → RSA-2048 |
-| fastly.net | leaf, intermediate | RSA-2048 → RSA-2048 |
+| twitter.com | leaf, intermediate | RSA-2048 → RSA-2048 → RSA-4096 |
+| linkedin.com | leaf, intermediate, root | RSA-2048 → RSA-2048 → RSA-2048 |
+| appsflyersdk.com | leaf, intermediate, intermediate | RSA-2048 → RSA-2048 → RSA-2048 |
+| office.com | leaf | RSA-2048 → RSA-4096 → RSA-4096 |
+| googlevideo.com | leaf, intermediate | RSA-2048 → RSA-2048 → RSA-4096 |
+| sharepoint.com | leaf | RSA-2048 → RSA-4096 → RSA-4096 |
+| live.com | leaf | RSA-2048 → RSA-4096 → RSA-4096 |
+| amazon.com | leaf, intermediate, intermediate | RSA-2048 → RSA-2048 → RSA-2048 |
+| azure.com | leaf | RSA-2048 → RSA-4096 → RSA-4096 |
+| cloud.microsoft | leaf | RSA-2048 → RSA-4096 → RSA-4096 |
 
 ## DNSSEC
 
