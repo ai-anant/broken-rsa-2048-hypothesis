@@ -171,7 +171,7 @@ Full tables: [reports/surface.md](reports/surface.md).
 The measurement is incremental, so a run measures only what is stale:
 
 ```bash
-CA_LIMIT=8 scripts/refresh.sh      # inventory + up to 8 stale CAs + commit
+CA_LIMIT=8 scripts/refresh.sh      # inventory + up to 8 stale CAs + summarise + commit
 ```
 
 Every 3 days is the intended cadence: 20 affected CAs, 8 per run, covering the whole
@@ -179,6 +179,28 @@ bundle in about a week while never re-querying anything measured in the last 72 
 A ready-made GitHub Action lives in `ca-analysis/ci/github-workflow.yml`; it is not in
 `.github/workflows/` because the token that created this repository lacks the `workflow`
 OAuth scope. Move it into place after `gh auth refresh -s workflow`.
+
+## Site
+
+`site/build.py` renders the findings site from the committed JSON plus the repo's
+markdown. It is published to
+**https://ai-anant.github.io/broken-rsa-2048-hypothesis/** by
+`.github/workflows/pages.yml`, which runs on pushes that touch `site/`, the data, the
+reports or the markdown — and on `workflow_run` completion of **CA analysis**, because a
+push made with `GITHUB_TOKEN` does not trigger other workflows.
+
+```bash
+python site/build.py && python site/check_links.py site/dist   # build + link gate
+```
+
+If Pages ever falls back to branch mode, the deploy job fails with **0 steps** and no
+error log. Fix it explicitly before re-running:
+
+```bash
+curl -s -X PUT -H "Authorization: token $GITHUB_TOKEN" \
+  https://api.github.com/repos/ai-anant/broken-rsa-2048-hypothesis/pages \
+  -d '{"build_type":"workflow"}'   # expect 204, then GET /pages -> build_type: workflow
+```
 
 ## What this repo is not
 
