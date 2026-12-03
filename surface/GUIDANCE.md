@@ -191,12 +191,14 @@ cleared. Policy entries below were read from the primary documents on 3 December
 | United States, federal | [OMB M-26-15](https://www.whitehouse.gov/wp-content/uploads/2026/06/M-26-15-Execution-of-the-Migration-to-Post-Quantum-Cryptography.pdf) | 22 Jun 2026 | five phases: discovery 2026 to 2027, pilots 2027 to 2028, prioritised migration 2028 to 2030, signature migration 2031, full migration by 2035 |
 | United Kingdom | [NCSC migration timelines](https://www.ncsc.gov.uk/guidance/pqc-migration-timelines) | 2025 | 2028 goals and discovery, 2031 highest-priority migration, 2035 complete |
 | Germany | [BSI TR-02102-2](https://www.bsi.bund.de/EN/Themen/Unternehmen-und-Organisationen/Standards-und-Zertifizierung/Technische-Richtlinien/TR-nach-Thema-sortiert/tr02102/tr02102_node.html) | v2026-01 | hybrid key agreement recommended now: `SecP256r1MLKEM768` and `SecP384r1MLKEM1024` under RFC 10024, with `X25519MLKEM768` usable |
-| European Union | [Commission Recommendation](https://digital-strategy.ec.europa.eu/en/library/recommendation-coordinated-implementation-roadmap-transition-post-quantum-cryptography) and [roadmap](https://digital-strategy.ec.europa.eu/en/library/coordinated-implementation-roadmap-transition-post-quantum-cryptography) | Apr 2024, Jun 2025 | a coordinated Member State timetable |
+| European Union | [Commission Recommendation](https://digital-strategy.ec.europa.eu/en/library/recommendation-coordinated-implementation-roadmap-transition-post-quantum-cryptography), [roadmap](https://digital-strategy.ec.europa.eu/en/library/coordinated-implementation-roadmap-transition-post-quantum-cryptography) and the [joint statement of 18 member states](https://nukib.gov.cz/en/infoservis-en/news/2209-eu-member-states-warn-of-the-quantum-threat-and-call-for-the-transition-to-post-quantum-cryptography/) | Apr 2024, Jun 2025, Jan 2025 | a coordinated Member State timetable, with the joint statement carrying no legal force |
 | Sweden | [NCSC recommendations](https://www.ncsc.se/siteassets/publikationer/nationella-rekommendationer-for-overgangen-till-kvantsaker-kryptografi-2026_tga.pdf) | 2026 | two deadlines, 2030 and 2035, split by sensitivity |
 | Hong Kong | [Quantum Preparedness of Hong Kong's Banking Sector](https://www.hkma.gov.hk/media/eng/doc/key-information/press-release/2026/20260727e3a1.pdf) | Jul 2026 | transition for the banking sector between 2030 and 2035 |
+| Singapore | [Quantum-Safe Migration Handbook](https://isomer-user-content.by.gov.sg/36/350e4bd5-fa25-4609-8e78-5e159d9da245/CSA's%20Quantum-Safe%20Handbook%20V1%20Dtd%2016%20Jul%2026.pdf) | 2026 | critical information infrastructure: migration plan to the regulator by 31 March 2027, new procurement from 1 January 2028, completion by 31 December 2031 |
 
-Every deadline in this sample lands on 2030 or 2035, and most of them bind a sector rather than
-an economy. Read the instrument, not the summary: a sector regulator's circular has more force
+Deadlines cluster on 2030 and 2035, with two exceptions: Singapore's 2027 to 2031 sequence for
+critical infrastructure, and the US federal phases that start in 2026. Most of them bind a
+sector rather than an economy. Read the instrument, not the summary: a sector regulator's circular has more force
 than a national strategy and usually arrives earlier.
 
 | signal to watch | what would tell you the blocker cleared |
