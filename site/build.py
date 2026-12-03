@@ -27,7 +27,8 @@ import markdown
 ROOT = Path(__file__).resolve().parent.parent
 NAV = [("index.html", "Overview"), ("hypothesis.html", "Hypothesis"),
        ("ca.html", "Certificate Authorities"), ("surface.html", "The full surface"),
-       ("tools.html", "Tools"), ("hygiene.html", "Hygiene"), ("method.html", "Method")]
+       ("check.html", "Check"), ("tools.html", "Tools"), ("hygiene.html", "Hygiene"),
+       ("method.html", "Method")]
 
 REPO = "https://github.com/ai-anant/broken-rsa-2048-hypothesis/blob/main/"
 
@@ -70,6 +71,19 @@ border-radius:0 8px 8px 0;color:var(--dim);margin:18px 0}
 footer{border-top:1px solid var(--line);color:var(--dim);font-size:13px;padding:26px 0}
 details{margin:10px 0}summary{cursor:pointer;color:var(--dim)}
 .cites{padding-left:22px}.cites li{margin-bottom:16px}.cites a{font-weight:600}
+textarea{width:100%;min-height:190px;background:#0e141c;color:var(--fg);border:1px solid var(--line);
+border-radius:10px;padding:14px;font:13px ui-monospace,SFMono-Regular,Menlo,monospace;resize:vertical}
+textarea:focus{outline:1px solid var(--blu)}
+button{background:var(--acc);color:#0b0f14;border:0;border-radius:8px;padding:10px 18px;
+font-weight:700;cursor:pointer;font-size:14px}
+button.ghost{background:transparent;color:var(--dim);border:1px solid var(--line);font-weight:500}
+button:hover{filter:brightness(1.08)}
+.row{display:flex;gap:12px;align-items:center;margin:14px 0;flex-wrap:wrap}
+.hint{color:var(--dim);font-size:12px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-top:8px}
+.sev{font-weight:600}.sev.critical{color:#ff5d5d}.sev.high{color:var(--red)}
+.sev.medium{color:var(--acc)}.sev.low{color:var(--dim)}.sev.info{color:var(--dim)}.sev.ok{color:var(--grn)}
+.notes{padding-left:18px}.notes li{margin:6px 0}
 .md h1{font-size:30px}.md h2{margin-top:34px}.md h3{color:var(--fg);text-transform:none;letter-spacing:0}
 .md table{font-size:14px}.md li{margin:4px 0}.md blockquote{color:var(--dim);border-left:3px solid var(--line);margin:0;padding-left:16px}
 @media(max-width:640px){h1{font-size:30px}header .wrap{height:auto;padding:12px 24px}
@@ -400,6 +414,67 @@ whole DNS tree under a TLD. That ordering is what the site measures and what the
 map</a> lays out.</p>
 """
     (out / "tools.html").write_text(page("Check your own organisation", tools_body, "tools.html", generated))
+
+    # ---------- in-browser checker ----------
+    dkim_sample = ""
+    if dkim.get("findings"):
+        pick = next((r for r in dkim["findings"] if r.get("bits") == 2048), dkim["findings"][0])
+        dkim_sample = f'v=DKIM1; k=rsa; p={pick["raw_tags"]["p"]}'
+    sample_btn = ""
+    if dkim_sample:
+        sample_btn = ('<button class=ghost data-sample="' + html.escape(dkim_sample, quote=True) +
+                      '">Load a real 2048-bit DKIM record</button>')
+    check_body = f"""
+<h1>Check a key in your browser</h1>
+<p class=lede>Paste a certificate, JWT, JWKS, SSH public key, DKIM record or DNSKEY line.
+Everything is parsed by JavaScript in this page — no request is made, nothing is sent
+anywhere, and there is no server-side step to trust.</p>
+
+<textarea id="input" spellcheck="false" placeholder="-----BEGIN CERTIFICATE-----
+…
+-----END CERTIFICATE-----
+
+or: eyJhbGciOiJSUzI1NiIs…   (a JWT)
+or: {{"keys":[{{"kty":"RSA","n":"…"}}]}}   (a JWKS)
+or: ssh-ed25519 AAAA… user@host
+or: v=DKIM1; k=rsa; p=MIIBIjAN…
+or: 257 3 8 AwEAAaz/tAm8…   (a DNSKEY rdata line)"></textarea>
+
+<div class=row>
+  <button id="go">Analyse</button>
+  {sample_btn}
+  <span class=hint>⌘/Ctrl + Enter</span>
+</div>
+
+<div id="out" class=panel><p class=lede>Output appears here.</p></div>
+
+<h2>What it detects</h2>
+<table><thead><tr><th>input</th><th>what it reports</th></tr></thead><tbody>
+<tr><td>PEM certificate</td><td>signature algorithm OID, key algorithm and modulus size (DER parsed directly)</td></tr>
+<tr><td>JWT</td><td><code>alg</code>, key size when you also supply the JWKS, expiry, <code>jku</code>/<code>x5u</code>/<code>kid</code> risks</td></tr>
+<tr><td>JWKS / JWK</td><td>every key's <code>kty</code>, algorithm and size</td></tr>
+<tr><td>SSH public key</td><td>type and size from the wire format (works for RSA, ECDSA, Ed25519, sk-*)</td></tr>
+<tr><td>DKIM record</td><td>key size from the DER in <code>p=</code>, plus <code>h=</code> and test-mode flags</td></tr>
+<tr><td>DNSKEY line</td><td>algorithm, KSK/ZSK flag and RSA modulus size</td></tr>
+</tbody></table>
+
+<div class=note>This mirrors the Python in <code>credential-audit/</code> and
+<code>surface/</code>. Two differences are deliberate: it cannot verify a signature, and it
+cannot reach your internal hosts — for a fleet you still want
+<code>audit_fleet.py</code>. If you want the same logic without pasting material into a
+page, run the scripts locally.</div>
+
+<h2>Why a browser check is the right shape here</h2>
+<p>The question "is this key 2048-bit RSA" needs the bytes, not a service. Parsing DER and
+JWK in the page means the answer works offline, on a plane, on a customer's laptop, with
+the same code path as the repository — and no third party ever sees the token you paste.</p>
+"""
+    (out / "check.html").write_text(page("Check a key in your browser", check_body, "check.html", generated))
+    shutil.copy(ROOT / "site/check.js", out / "check.js")
+    # the JS is only needed by check.html
+    (out / "check.html").write_text(
+        (out / "check.html").read_text().replace("</body>", '<script src="check.js"></script></body>')
+    )
 
     # ---------- gate: no absolute-root links ----------
     bad = []
