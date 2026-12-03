@@ -176,9 +176,9 @@ CA_LIMIT=8 scripts/refresh.sh      # inventory + up to 8 stale CAs + summarise +
 
 Every 3 days is the intended cadence: 20 affected CAs, 8 per run, covering the whole
 bundle in about a week while never re-querying anything measured in the last 72 hours.
-Both workflows live in `.github/workflows/`. The automation token used to maintain this
-repository cannot write there, so workflow edits are staged in `ci/workflows/` for the
-repository owner to move into place. See that directory's README.
+Both workflows live in `.github/workflows/` and pin every action to a commit SHA. The
+automation token used to maintain this repository has no `workflow` scope, so changes to
+those files have to be committed by the repository owner.
 
 ## Site
 
