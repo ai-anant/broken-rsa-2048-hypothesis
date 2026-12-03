@@ -471,9 +471,10 @@ the same code path as the repository — and no third party ever sees the token 
 """
     (out / "check.html").write_text(page("Check a key in your browser", check_body, "check.html", generated))
     shutil.copy(ROOT / "site/check.js", out / "check.js")
-    # the JS is only needed by check.html
+    # the JS is only needed by check.html; version the URL so a deploy busts the CDN cache
     (out / "check.html").write_text(
-        (out / "check.html").read_text().replace("</body>", '<script src="check.js"></script></body>')
+        (out / "check.html").read_text().replace(
+            "</body>", f'<script src="check.js?v={int(datetime.now().timestamp())}"></script></body>')
     )
 
     # ---------- gate: no absolute-root links ----------

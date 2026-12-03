@@ -250,26 +250,29 @@
   const $ = (id) => document.getElementById(id);
 
   function run() {
-    let text = $("input").value.trim();
+    const text = $("input").value.trim();
     const out = $("out");
     if (!text) { out.innerHTML = "<p class=lede>Paste something first.</p>"; return; }
-    // Tolerate surrounding prose: pull the first PEM block out of whatever was pasted.
-    const pem = text.match(/-----BEGIN CERTIFICATE-----[\s\S]*?-----END CERTIFICATE-----/);
-    if (pem) text = pem[0];
-    let result;
     try {
-      if (text.startsWith("-----BEGIN")) result = { kind: "X.509 certificate", ...parseCertificate(text), notes: [] };
-      else if (text.startsWith("{")) result = analyseJwks(text);
-      else if (/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\./.test(text)) result = analyseJwt(text);
-      else if (/(ssh-rsa|ssh-ed25519|ecdsa-sha2|ssh-dss)\s+[A-Za-z0-9+/=]+/.test(text)) result = analyseSsh(text);
-      else if (/v=DKIM1|(^|;)\s*p=/.test(text)) result = analyseDkim(text);
-      else if (/^\d+\s+\d+\s+\d+\s+[A-Za-z0-9+/=]+/.test(text)) result = analyseDnskey(text);
+      let input = text;
+      // Tolerate surrounding prose: pull the first PEM block out of whatever was pasted.
+      const pem = input.match(/-----BEGIN CERTIFICATE-----[\s\S]*?-----END CERTIFICATE-----/);
+      if (pem) input = pem[0];
+      else if (input.includes("-----BEGIN CERTIFICATE-----"))
+        throw new Error("the PEM block is truncated — paste the whole BEGIN…END block");
+
+      let result;
+      if (input.startsWith("-----BEGIN")) result = { kind: "X.509 certificate", ...parseCertificate(input), notes: [] };
+      else if (input.startsWith("{")) result = analyseJwks(input);
+      else if (/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\./.test(input)) result = analyseJwt(input);
+      else if (/(ssh-rsa|ssh-ed25519|ecdsa-sha2|ssh-dss)\s+[A-Za-z0-9+/=]+/.test(input)) result = analyseSsh(input);
+      else if (/v=DKIM1|(^|;)\s*p=/.test(input)) result = analyseDkim(input);
+      else if (/^\d+\s+\d+\s+\d+\s+[A-Za-z0-9+/=]+/.test(input)) result = analyseDnskey(input);
       else throw new Error("could not tell what this is — certificate, JWT, JWKS, SSH key, DKIM or DNSKEY");
+      render(result);
     } catch (e) {
       out.innerHTML = `<p class="sev critical">Parse error: ${e.message}</p>`;
-      return;
     }
-    render(result);
   }
 
   function render(r) {
