@@ -11,6 +11,17 @@ adversary can forge RSA-2048 signatures tomorrow. Everything signed by an RSA-20
 key becomes forgeable without breaking any other primitive. This repository measures
 the blast radius, on a schedule, from public data.
 
+## Why this exists
+
+Three documents set the context, in the order they matter:
+
+1. **CIRG — [Initial Assessment of Anthropic's Findings on Lattice Cryptography](https://cirg.org/statements/1/)** (30 Nov 2026) — the quantum, quasi-polynomial attack on certain module-lattice problems is *galactic* in cost at ML-KEM/ML-DSA parameters, with no classical improvement. It reinforces migration; it does not break a deployed standard today.
+2. **NSA — [NSA advises immediate transition to post-quantum cryptography to protect national security](https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/)** (Dec 2026) — accelerate the transition now: *"Organizations must prioritize the transition to PQC before outdated systems can be exploited."*
+3. **Filippo Valsorda — [What to Make of the NSA Advisory](https://words.filippo.io/nsa-advisory/)** (2 Dec 2026) — reads it as 256-bit elliptic curves being the likely weak link, RSA and P-384 possibly acceptable as an interim, and ML-DSA/ML-KEM the destination.
+
+None of them says RSA-2048 is broken. That is the gap this repository fills: the
+advisories tell you to move, not what your own estate depends on.
+
 > Status: **v1 — harness + first snapshot (2026-11-30).**
 > The CA analysis refreshes every 3 days (`scripts/refresh.sh`, incremental) and commits
 > its data. Numbers reported here are always traceable to a commit and a timestamp.

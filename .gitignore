@@ -6,3 +6,4 @@ __pycache__/
 *.log
 credential-audit/samples/*
 !credential-audit/samples/.gitkeep
+site/dist/

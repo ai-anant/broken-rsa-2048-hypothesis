@@ -14,6 +14,14 @@ python audit_dkim.py --domains-file ../credential-audit/samples/my-domains.txt
 cd ../credential-audit && python audit_ssh.py --path ~/.ssh --sshd-config /etc/ssh/sshd_config
 ```
 
+> **Before you follow any "move to ECDSA" advice here:** the December 2026 NSA advisory,
+> as read by Filippo Valsorda, points at 256-bit elliptic curves (P-256, X25519, Ed25519)
+> as the weaker link, not RSA. If that reading is right, swapping RSA-2048 for Ed25519
+> trades one dependency for another. The direction that both readings agree on is
+> ML-DSA/ML-KEM where your software supports it, with RSA ≥3072 or P-384 as the interim.
+> Every recommendation below is about *removing 1024-bit keys and SHA-1*, which is
+> uncontroversial; treat the curve choice as an open question, not a hygiene win.
+
 ---
 
 ## 1. SSH + GitHub — right, but "turn off RSA" is the wrong instruction

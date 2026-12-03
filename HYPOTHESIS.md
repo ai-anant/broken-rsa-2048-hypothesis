@@ -7,6 +7,27 @@ The premise: **assume RSA-2048 signatures are forgeable.** No other primitive is
 broken. What is reachable to an attacker who can mint signatures with any 2048-bit
 RSA key?
 
+## Context for the premise
+
+The hypothesis is not a reaction to a factoring result. It is a stress test of the
+infrastructure we have, prompted by three documents that all say "move" without saying
+what is at stake:
+
+- [CIRG's assessment of Anthropic's lattice findings](https://cirg.org/statements/1/)
+  (30 Nov 2026) — the new quantum attack is asymptotic and *galactic* in cost at
+  standardised parameters; no classical improvement; migration confirmed, standards not
+  broken.
+- [The NSA advisory](https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/)
+  (Dec 2026) — accelerate to PQC immediately, before "outdated systems can be exploited".
+- [Valsorda's reading of it](https://words.filippo.io/nsa-advisory/) (2 Dec 2026) —
+  256-bit EC likely weaker than believed, RSA/P-384 possibly an interim, ML-DSA/ML-KEM
+  the destination.
+
+If the EC reading is correct, the answer to "what should I migrate to" is not
+"Ed25519" — which is why the recommendations in this repository separate *removing
+1024-bit keys and SHA-1* (uncontroversial) from *choosing the replacement curve* (open).
+The unmeasured surfaces are listed in [surface/SURFACE.md](surface/SURFACE.md) §2.
+
 ---
 
 ## H1 — A non-trivial share of trusted CAs use RSA ≤2048
@@ -88,7 +109,7 @@ encourage 2048-bit keys because that is the smallest size every verifier accepts
 - TLS: 114/193 reachable top-300 hosts carry RSA-2048 somewhere in the chain.
 
 H4 is confirmed for every surface measured so far. What remains unknown is the size of
-the unmeasured surfaces in [surface/SURFACE.md](../surface/SURFACE.md) §2 — code
+the unmeasured surfaces in [surface/SURFACE.md](surface/SURFACE.md) §2 — code
 signing, firmware, VPN, smart cards, document signing.
 
 ---

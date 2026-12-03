@@ -134,8 +134,13 @@ single shared dependency rather than a per-system key-size preference.
 
 For each row: know your key size, know your rotation path, and prefer the migration
 that does not require the old key to stay valid. The cheapest wins are the ones that
-are pure configuration — DNSSEC algorithm rollover to ECDSA P-256, OIDC to RSA-4096 or
-ES256, DKIM to 2048+ or Ed25519 (`ed25519._domainkey`), SSH to Ed25519. The expensive
+are pure configuration — but which configuration depends on what you believe about the
+other curves. As of December 2026 the NSA advisory, read by Valsorda, points at 256-bit
+elliptic curves as the weaker link, not RSA. If you accept that reading, do not migrate
+RSA-2048 to P-256 or Ed25519 as the end state: use ML-DSA/ML-KEM where the software
+supports it, and RSA ≥3072 or P-384 as the interim. If you do not accept it, ECDSA
+remains the cheapest win for DNSSEC, OIDC and SSH. What is not in dispute: 1024-bit
+anything, SHA-1 signatures, and keys with no rotation path go first. The expensive
 ones are the roots, because they are baked into trust stores and hardware.
 
 `surface/` contains the scripts that produce the measured rows; the rest of this
