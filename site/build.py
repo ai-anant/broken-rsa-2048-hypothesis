@@ -192,9 +192,10 @@ def build(out: Path, generated: str) -> None:
 <h2>How this started</h2>
 <p>This site was built in the first week of December 2026, in the middle of a fortnight of
 speculation about cryptographic primitives.</p>
-<p>The <a href="https://cirg.org/statements/1/">CIRG statement</a> was read in some quarters as
-news that RSA-2048 had fallen. It assesses Anthropic's lattice results, which concern the
-post-quantum standards. Days later the <a href="https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/">NSA
+<p>The <a href="https://cirg.org/statements/1/">CIRG statement</a> took two weeks to appear
+after Anthropic shared the finding with reviewers. In that gap, people assumed RSA-2048 had
+fallen. When it published it was about lattice cryptography and the post-quantum standards,
+and it does not mention RSA at all. Days later the <a href="https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/">NSA
 advised accelerating PQC adoption</a>, and <a href="https://words.filippo.io/nsa-advisory/">Valsorda's
 reading</a> of that advisory is that 256-bit elliptic curves may be the weaker link, with RSA
 and P-384 as an interim.</p>
