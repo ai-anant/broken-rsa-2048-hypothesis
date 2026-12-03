@@ -189,17 +189,19 @@ def build(out: Path, generated: str) -> None:
 <h1>What breaks if RSA-2048 falls</h1>
 <p class=lede>How much of the public key infrastructure still depends on 2048-bit RSA, and what stays valid behind it.</p>
 
-<h2>Why this exists</h2>
-<p>Three documents say move. None says what your estate depends on.</p>
-<ol class="cites">
-  <li><a href="https://cirg.org/statements/1/">CIRG, Initial Assessment of Anthropic's Findings on Lattice Cryptography</a> <span class=pill>30 Nov 2026</span><br>
-  The new lattice attack is galactic in cost at standardised parameters, with no classical improvement.</li>
-  <li><a href="https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/">NSA, immediate transition to post-quantum cryptography</a> <span class=pill>Dec 2026</span><br>
-  Accelerate to PQC before “outdated systems can be exploited”.</li>
-  <li><a href="https://words.filippo.io/nsa-advisory/">Filippo Valsorda, What to Make of the NSA Advisory</a> <span class=pill>2 Dec 2026</span><br>
-  256-bit EC may be the weaker link; RSA and P-384 as interim; ML-DSA and ML-KEM the destination.</li>
-</ol>
-<div class=note>None of these says RSA-2048 is broken. Advisories give direction, not inventory. This site counts the inventory.</div>
+<h2>How this started</h2>
+<p>This site was built in the first week of December 2026, in the middle of a fortnight of
+speculation about cryptographic primitives.</p>
+<p>The <a href="https://cirg.org/statements/1/">CIRG statement</a> was read in some quarters as
+news that RSA-2048 had fallen. It assesses Anthropic's lattice results, which concern the
+post-quantum standards. Days later the <a href="https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/">NSA
+advised accelerating PQC adoption</a>, and <a href="https://words.filippo.io/nsa-advisory/">Valsorda's
+reading</a> of that advisory is that 256-bit elliptic curves may be the weaker link, with RSA
+and P-384 as an interim.</p>
+<p>None of it says RSA-2048 is broken today. It does make the question practical. If a
+2048-bit key fell, what would actually break? TLS and SSH are the obvious answers. This site
+looks for the rest, counts what is exposed, and suggests configuration changes that move an
+estate closer to a PQC-compliant posture.</p>
 
 <div class="grid">
   <div class="card hot"><div class=n>{fmt(subtree)}</div><div class=l>unexpired certificates behind RSA-2048 roots, one level into their child CAs</div></div>
