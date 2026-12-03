@@ -7,7 +7,8 @@ PQC-compliant posture. It is not a compliance checklist and does not claim compl
 The page separates three things. What you can change this week: [Do this first](#do-this-first).
 What the ecosystem blocks today: [Ecosystem limits](#ecosystem-limits). What has no
 post-quantum upgrade path at all, as of 3 December 2026: [No upgrade path
-yet](#no-upgrade-path-yet-as-of-3-december-2026).
+yet](#no-upgrade-path-yet-as-of-3-december-2026). How the public positions from NIST, the UK,
+Germany and the EU compare: [What governments require](#what-governments-require).
 
 The last two sections are dated. They describe the state of the ecosystem on that date, not a
 permanent claim, so re-check before you plan a deadline against them.
@@ -148,6 +149,36 @@ finding, because some of these will be wrong within a year.
 What this means in practice: the transport can be post-quantum now, the things carried over it
 cannot. Plan around confidentiality first, because that is the part the ecosystem already
 delivers.
+
+## What governments require
+
+Four public positions, read on 3 December 2026. They agree on the algorithms and disagree on
+the tempo, and none of them changes the technical blockers above.
+
+| who | document | algorithms | timeline | hybrid |
+|-----|----------|------------|----------|--------|
+| US, civil | [NIST IR 8547](https://nvlpubs.nist.gov/nistpubs/ir/2024/NIST.IR.8547.ipd.pdf) (draft, Nov 2024) | ML-KEM (FIPS 203), ML-DSA (FIPS 204), SLH-DSA (FIPS 205), plus LMS and XMSS for firmware | classical signatures and key establishment disallowed after 2035, with the 112-bit parameter sets deprecated after 2030 | not mandated, left to the protocol |
+| UK | [NCSC PQC migration timelines](https://www.ncsc.gov.uk/guidance/pqc-migration-timelines) | the same NIST set | 2028 define goals and complete discovery, 2031 complete the highest-priority migration and refine the plan, 2035 complete | expects hybrid key exchange, and notes no industrial standard for it yet |
+| Germany | [BSI TR-02102-2](https://www.bsi.bund.de/EN/Themen/Unternehmen-und-Organisationen/Standards-und-Zertifizierung/Technische-Richtlinien/TR-nach-Thema-sortiert/tr02102/tr02102_node.html) v2026-01 | hybrid ML-KEM groups | recommends hybrid now, ahead of any deadline | `SecP256r1MLKEM768` and `SecP384r1MLKEM1024` recommended, `X25519MLKEM768` also usable |
+| EU | [Commission Recommendation, April 2024](https://digital-strategy.ec.europa.eu/en/library/recommendation-coordinated-implementation-roadmap-transition-post-quantum-cryptography) and the [roadmap, June 2025](https://digital-strategy.ec.europa.eu/en/library/coordinated-implementation-roadmap-transition-post-quantum-cryptography) | the NIST set | a coordinated Member State timetable, with the milestones in the roadmap document | coordination rather than algorithm choice |
+
+The US national security track, CNSA 2.0, is stricter than all four and applies to national
+security systems rather than to commercial estates, so it is not compared here.
+
+**Where they agree.** ML-KEM and ML-DSA are the destination, SLH-DSA is the conservative
+alternative for signatures, classical public-key algorithms have a deprecation window that
+ends in the mid-2030s, and hybrid deployment is the expected transition path.
+
+**Where they differ.** Germany recommends specific hybrid groups now, the UK sets three
+milestones with discovery first, NIST keeps hybrid as a protocol decision, and the EU legislates
+coordination rather than technique. The gap between "recommended now" and "disallowed in 2035"
+is where most estates will spend the next decade.
+
+**What this means in practice.** Take the strictest schedule that applies to you, which for most
+commercial organisations is the UK milestone set or a sector regulator built on it, and treat
+the German position as the technical default because it names the groups you can turn on today.
+None of these documents issues a certificate, signs a token or raises the header limit in your
+proxy, so the dated register of blocked surfaces above still governs what you can finish.
 
 ## How to prioritise
 
