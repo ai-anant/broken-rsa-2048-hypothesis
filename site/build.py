@@ -119,10 +119,7 @@ def page(title: str, body: str, active: str, generated: str) -> str:
 </div></header>
 <main class="wrap">{body}</main>
 <footer><div class="wrap">
-Measured {generated} from public data: curl's CA bundle, Certificate Transparency,
-DNS, OIDC discovery, and live TLS chains. Every number is traceable to a commit in
-<a href="https://github.com/ai-anant/broken-rsa-2048-hypothesis">the repository</a>.
-This is a dependency map, not a claim that RSA-2048 has been broken.
+Measured {generated} from curl's bundle, Certificate Transparency, DNS, OIDC discovery and live TLS chains. Every number traces to a commit. A dependency map, not a claim that RSA-2048 is broken.
 </div></footer></body></html>"""
 
 
@@ -190,80 +187,54 @@ def build(out: Path, generated: str) -> None:
     )
     body = f"""
 <h1>What breaks if RSA-2048 falls</h1>
-<p class=lede>Not a thought experiment about factoring. A measurement of which parts of the
-public key infrastructure still rest on 2048-bit RSA, and how much is still valid behind it.</p>
+<p class=lede>How much of the public key infrastructure still depends on 2048-bit RSA, and what stays valid behind it.</p>
 
 <h2>Why this exists</h2>
-<p>This site exists to answer one question concretely: <b>if 2048-bit RSA were forgeable
-today, what is actually at risk?</b> Three documents set the context, in the order they matter:</p>
-
+<p>Three documents say move. None says what your estate depends on.</p>
 <ol class="cites">
-  <li><a href="https://cirg.org/statements/1/">CIRG, Initial Assessment of Anthropic's Findings
-  on Lattice Cryptography</a> <span class=pill>30 Nov 2026</span><br>
-  Anthropic's quantum quasi-polynomial attack on certain module-lattice problems is assessed as
-  requiring <em>galactic</em> computation when applied to ML-KEM and ML-DSA at current parameters,
-  with no improvement to classical attacks. It reinforces the migration rather than breaking a
-  deployed standard today.</li>
-
-  <li><a href="https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/">NSA, “NSA advises immediate transition to post-quantum cryptography to protect national security”</a>
-  <span class=pill>Dec 2026</span><br>
-  National Security Systems owners, operators and vendors are told to accelerate the transition
-  immediately: <em>“Organizations must prioritize the transition to PQC before outdated systems
-  can be exploited.”</em></li>
-
-  <li><a href="https://words.filippo.io/nsa-advisory/">Filippo Valsorda, What to Make of the NSA
-  Advisory</a> <span class=pill>2 Dec 2026</span><br>
-  Reads the advisory as: 256-bit elliptic curves (P-256, X25519/Ed25519) are likely broken or
-  significantly weaker than believed; RSA and P-384 <em>might</em> be fine as an interim solution;
-  ML-DSA and ML-KEM are holding up and should be adopted sooner than planned.</li>
+  <li><a href="https://cirg.org/statements/1/">CIRG, Initial Assessment of Anthropic's Findings on Lattice Cryptography</a> <span class=pill>30 Nov 2026</span><br>
+  The new lattice attack is galactic in cost at standardised parameters, with no classical improvement.</li>
+  <li><a href="https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/">NSA, immediate transition to post-quantum cryptography</a> <span class=pill>Dec 2026</span><br>
+  Accelerate to PQC before “outdated systems can be exploited”.</li>
+  <li><a href="https://words.filippo.io/nsa-advisory/">Filippo Valsorda, What to Make of the NSA Advisory</a> <span class=pill>2 Dec 2026</span><br>
+  256-bit EC may be the weaker link; RSA and P-384 as interim; ML-DSA and ML-KEM the destination.</li>
 </ol>
-
-<div class=note><b>None of these says RSA-2048 is broken.</b> That is precisely the gap: the
-advisories tell you to move, and give you a direction, but not what your own estate depends on.
-This repository measures the dependency (CA issuance, DNSSEC, DKIM, OIDC, TLS chains), so the
-answer is a number with an evidence URL, not a feeling.</div>
+<div class=note>None of these says RSA-2048 is broken. Advisories give direction, not inventory. This site counts the inventory.</div>
 
 <div class="grid">
-  <div class="card hot"><div class=n>{fmt(subtree)}</div><div class=l>unexpired certificates behind RSA-2048 roots (one level into their child CAs)</div></div>
-  <div class="card"><div class=n>{counts.get('rsa_affected', 0)}/{counts.get('total_unique', 0)}</div><div class=l>CAs in curl's trust store that use RSA-2048</div></div>
-  <div class="card hot"><div class=n>{dns.get('zones_affected', 0)}/{dns.get('zones_total', 0)}</div><div class=l>DNSSEC zones resting on RSA ≤2048 or SHA-1</div></div>
-  <div class="card hot"><div class=n>{oidc.get('issuers_with_rsa2048', 0)}/{oidc.get('issuers_readable', 0)}</div><div class=l>identity providers signing tokens with RSA-2048</div></div>
-  <div class="card hot"><div class=n>{tls.get('affected_pct', 0)}%</div><div class=l>of reachable top-300 sites carry RSA-2048 in the served chain</div></div>
-  <div class="card"><div class=n>{dkim.get('affected', 0)}</div><div class=l>DKIM records at RSA ≤2048 (of {dkim.get('records', 0)} found)</div></div>
+  <div class="card hot"><div class=n>{fmt(subtree)}</div><div class=l>unexpired certificates behind RSA-2048 roots, one level into their child CAs</div></div>
+  <div class="card"><div class=n>{counts.get('rsa_affected', 0)}/{counts.get('total_unique', 0)}</div><div class=l>CAs in curl's trust store using RSA-2048</div></div>
+  <div class="card hot"><div class=n>{dns.get('zones_affected', 0)}/{dns.get('zones_total', 0)}</div><div class=l>DNSSEC zones on RSA ≤2048 or SHA-1</div></div>
+  <div class="card hot"><div class=n>{oidc.get('issuers_with_rsa2048', 0)}/{oidc.get('issuers_readable', 0)}</div><div class=l>identity providers signing with RSA-2048</div></div>
+  <div class="card hot"><div class=n>{tls.get('affected_pct', 0)}%</div><div class=l>of reachable top-300 sites carry RSA-2048 in the chain</div></div>
+  <div class="card"><div class=n>{dkim.get('affected', 0)}</div><div class=l>DKIM records at RSA ≤2048</div></div>
 </div>
 
-<div class=note>Roots do not issue end-entity certificates. They issue intermediates, and the
-intermediates issue the leaves. Counting only what a root signs directly understates the
-exposure by roughly four orders of magnitude; the first number on this page walks one level
-into the child CAs.</div>
+<div class=note>Roots sign intermediates, not leaves. Counting direct issuance alone understates exposure by four orders of magnitude, so the first number walks one level down.</div>
 
 <h2>Where the exposure is</h2>
 <table><thead><tr><th>CA</th><th>key</th><th class=num>direct</th><th class=num>via child CAs</th><th class=num>total</th></tr></thead>
 <tbody>{rows}</tbody></table>
-<p><a href="ca.html">All {len(affected)} RSA-2048 roots →</a></p>
+<p><a href="ca.html">All {len(affected)} RSA-2048 roots</a></p>
 
 <h2>Why it compounds</h2>
-<p>These are not independent surfaces. One actor with a 2048-bit forgery capability can sign a
-DNSSEC delegation for a domain, sign its mail with a forged DKIM key, mint an OIDC token for its
-users, and issue a certificate for its hostname. Four full compromises, none of which requires
-touching the target's infrastructure.</p>
+<p>One forged key signs a DNS delegation, a mail signature, an identity token and a certificate. Each is a full compromise on its own.</p>
 
-<h2>What breaks, and what to change</h2>
-<p>Each surface has a concrete migration path, a config snippet and a command that proves the
-change from the outside. The full instructions are in <a href="guidance.html">Guidance</a>.</p>
+<h2>What to change</h2>
+<p>Every surface has a fix and a command that proves it.</p>
 <table><thead><tr><th>surface</th><th>if it falls, an attacker can</th><th>first move</th></tr></thead><tbody>
-<tr><td>DNSSEC root / TLD KSK</td><td>sign a delegation for a whole TLD, invisible to TLS</td><td>inventory your zones' algorithms; plan a KSK rollover</td></tr>
-<tr><td>CA root / intermediate</td><td>mint trusted certificates for any name</td><td>inventory chains you serve; reissue on 3072/4096</td></tr>
-<tr><td>OIDC / JWT signing key</td><td>mint tokens for any user at every relying party</td><td>rotate the IdP key; pin algorithms in verifiers</td></tr>
-<tr><td>DKIM key</td><td>send mail that passes DMARC as your domain</td><td>publish a new 2048-bit selector, switch, retire</td></tr>
-<tr><td>SSH host key</td><td>MITM every first connection to that host</td><td>Ed25519 host key; keep RSA-4096 as the hedge</td></tr>
-<tr><td>TLS leaf (2048)</td><td>impersonate that hostname</td><td>reissue with a 3072/4096 key, dual-cert if needed</td></tr>
+<tr><td>DNSSEC root or TLD KSK</td><td>sign a delegation for a whole TLD, invisible to TLS</td><td>inventory zone algorithms; plan a rollover</td></tr>
+<tr><td>CA root or intermediate</td><td>mint trusted certificates for any name</td><td>inventory chains; reissue on 3072 or 4096</td></tr>
+<tr><td>OIDC or JWT signing key</td><td>mint tokens for any user at every relying party</td><td>rotate the IdP key; pin algorithms</td></tr>
+<tr><td>DKIM key</td><td>send mail that passes DMARC as your domain</td><td>new selector, switch, retire</td></tr>
+<tr><td>SSH host key</td><td>MITM every first connection to that host</td><td>Ed25519 host key, RSA-4096 as hedge</td></tr>
+<tr><td>TLS leaf</td><td>impersonate that hostname</td><td>reissue on a 3072 or 4096 key</td></tr>
 </tbody></table>
-<p><a href="guidance.html">OpenSSH, nginx, Apache, Postfix/Dovecot, BIND/Knot, and which library to use →</a></p>
+<p><a href="guidance.html">Configuration for OpenSSH, web servers, mail, DNS, identity, signing and libraries</a></p>
 
 <h2>Sample of affected sites</h2>
 <table><thead><tr><th>domain</th><th>weak links</th><th>chain</th></tr></thead><tbody>{fleet_hosts}</tbody></table>
-<p><a href="surface.html">Full surface measurements →</a></p>
+<p><a href="surface.html">All surface measurements</a></p>
 """
     (out / "index.html").write_text(page("Overview", body, "index.html", generated))
 
@@ -285,31 +256,24 @@ change from the outside. The full instructions are in <a href="guidance.html">Gu
                               for v in unresolved)
     body = f"""
 <h1>Certificate Authorities</h1>
-<p class=lede>{counts.get('rsa_affected', 0)} of {counts.get('total_unique', 0)} certificates in curl's
-bundle are RSA-2048. {len(ok)} were resolved and verified against crt.sh; their unexpired
-issuance is counted below, directly and through their child CAs.</p>
+<p class=lede>{counts.get('rsa_affected', 0)} of {counts.get('total_unique', 0)} certificates in curl's bundle use RSA-2048. {len(ok)} resolved and verified against crt.sh.</p>
 
 <div class=grid>
- <div class=card><div class=n>{fmt(direct)}</div><div class=l>signed directly by these roots</div></div>
+ <div class=card><div class=n>{fmt(direct)}</div><div class=l>signed directly</div></div>
  <div class=card><div class=n>{fmt(subtree)}</div><div class=l>including {counted_children} child CAs</div></div>
- <div class=card><div class=n>{truncated}</div><div class=l>roots where the child-CA cap bit (subtree is a lower bound)</div></div>
+ <div class=card><div class=n>{truncated}</div><div class=l>roots where the child cap bit, so the subtree is a floor</div></div>
 </div>
 
 <table><thead><tr><th>CA</th><th>key</th><th class=num>child CAs</th><th class=num>direct</th>
 <th class=num>via children</th><th class=num>subtree</th><th></th></tr></thead><tbody>{rows}</tbody></table>
 
 <h2>Unresolved</h2>
-<p>Names are not unique and crt.sh CA records do not always exist for a given key. These are
-reported rather than guessed:</p>
+<p>Names are not unique and crt.sh has no CA record for every key. These stay unverified.</p>
 <ul>{unresolved_rows or '<li>none</li>'}</ul>
 
 <h2>How this is counted</h2>
-<p>For each CA: search crt.sh for its name, read the CA ID crt.sh assigns to the certificate
-itself, then require that the CA page's subject DN, key algorithm and key size match the local
-certificate before accepting a number. Expired certificates are excluded at both levels.
-Precertificates are recorded separately and not summed, because crt.sh logs both the precertificate and
-the final certificate, so adding them double-counts.</p>
-<p>See <a href="method.html">Method</a> for the full procedure and its limits.</p>
+<p>Each CA is matched by subject, key algorithm and key size, then read from its crt.sh population table. Expired certificates are excluded. Precertificates are recorded but not summed, because they duplicate the final certificate.</p>
+<p><a href="method.html">Method and limits</a></p>
 """
     (out / "ca.html").write_text(page("Certificate Authorities", body, "ca.html", generated))
 
@@ -338,12 +302,10 @@ the final certificate, so adding them double-counts.</p>
     )
     body = f"""
 <h1>The full surface</h1>
-<p class=lede>Certificates are one dependency. RSA-2048 also signs DNS zones, email, identity
-tokens and TLS chains. Each row below was measured against live data.</p>
+<p class=lede>Certificates are one dependency. RSA-2048 also signs DNS, mail and identity tokens. Every row below is measured.</p>
 
 <h2>DNSSEC</h2>
-<p>The root zone's KSK <em>and</em> ZSK are <code>RSASHA256-2048</code>. Forge the KSK and you can
-re-sign the delegation for an entire TLD with no CA, no certificate and no browser warning.</p>
+<p>The root KSK and ZSK are both RSASHA256-2048. A forged KSK re-signs a TLD delegation with no CA and no browser warning.</p>
 <div class=grid>
  <div class="card hot"><div class=n>{dns.get('zones_affected', 0)}/{dns.get('zones_total', 0)}</div><div class=l>zones on RSA ≤2048 or SHA-1</div></div>
  <div class=card><div class=n>{dns.get('zones_with_rsa', 0)}</div><div class=l>zones signed with RSA at all</div></div>
@@ -351,29 +313,20 @@ re-sign the delegation for an entire TLD with no CA, no certificate and no brows
 <table><thead><tr><th>zone</th><th>keys</th><th>verdict</th></tr></thead><tbody>{dns_rows}</tbody></table>
 
 <h2>DKIM</h2>
-<p>Selectors are not enumerable, so common ones were probed: {dkim.get('domains_with_dkim', 0)} of
-{dkim.get('domains_probed', 0)} domains published a key, all of them RSA ≤2048. The base64 prefix
-identifies the size without parsing: <code>MIGfMA0</code> is 1024, <code>MIIBIjAN</code> is 2048.</p>
+<p>Selectors are not enumerable, so common ones were probed. Every key found is RSA ≤2048. The base64 prefix gives the size: <code>MIGfMA0</code> is 1024, <code>MIIBIjAN</code> is 2048.</p>
 <table><thead><tr><th>domain</th><th>selector</th><th>key</th></tr></thead><tbody>{dkim_rows}</tbody></table>
 
-<h2>OIDC / JWT</h2>
-<p>If an identity provider signs ID tokens with a 2048-bit key, a forged signature mints tokens for
-any user at any relying party that trusts it.</p>
+<h2>OIDC and JWT</h2>
+<p>A 2048-bit signing key mints tokens for any user at every relying party that trusts the issuer.</p>
 <table><thead><tr><th>issuer</th><th>signing keys</th><th>verdict</th></tr></thead><tbody>{oidc_rows}</tbody></table>
 
 <h2>TLS fleet</h2>
-<p>{tls.get('domains_affected', 0)} of {tls.get('domains_probed', 0)} reachable top-300 domains
-({tls.get('affected_pct', 0)}%) serve a chain containing RSA-2048. Of those,
-{tls.get('weak_leaf_only', 0)} are leaf-only, {tls.get('weak_via_intermediate', 0)} involve an
-intermediate and {tls.get('weak_via_root', 0)} a root.</p>
-<p class=pill>domains requested: {tls.get('domains_requested', 0)} · unreachable: {tls.get('domains_failed', 0)}</p>
-<p><a href="https://github.com/ai-anant/broken-rsa-2048-hypothesis/blob/main/reports/surface.md">Full table with every domain →</a></p>
+<p>{tls.get('domains_affected', 0)} of {tls.get('domains_probed', 0)} reachable top-300 domains ({tls.get('affected_pct', 0)}%) carry RSA-2048 in the chain: {tls.get('weak_leaf_only', 0)} in the leaf, {tls.get('weak_via_intermediate', 0)} at an intermediate, {tls.get('weak_via_root', 0)} at a root.</p>
+<p class=pill>requested {tls.get('domains_requested', 0)} · unreachable {tls.get('domains_failed', 0)}</p>
+<p><a href="https://github.com/ai-anant/broken-rsa-2048-hypothesis/blob/main/reports/surface.md">Every domain</a></p>
 
 <h2>Not measured yet</h2>
-<p>Code signing (Authenticode, JAR/APK), package-repository keys (APT/RPM), UEFI Secure Boot
-db/KEK, TPM endorsement keys, IPsec and EAP-TLS certificates, Kerberos PKINIT, PIV smart cards,
-PDF/ODF signatures and qualified e-signatures. The dependency map, with what each one protects
-and how to verify it, is <a href="https://github.com/ai-anant/broken-rsa-2048-hypothesis/blob/main/surface/SURFACE.md">SURFACE.md</a>.</p>
+<p>Code signing, package repository keys, UEFI, TPM, IPsec, EAP-TLS, PKINIT, smart cards and document signatures. The map is <a href="https://github.com/ai-anant/broken-rsa-2048-hypothesis/blob/main/surface/SURFACE.md">SURFACE.md</a>.</p>
 """
     (out / "surface.html").write_text(page("The full surface", body, "surface.html", generated))
 
@@ -403,32 +356,19 @@ and how to verify it, is <a href="https://github.com/ai-anant/broken-rsa-2048-hy
     )
     tools_body = f"""
 <h1>Check your own organisation</h1>
-<p class=lede>Everything on this site is produced by scripts in the repository. They are
-dependency-light (Python 3, <code>cryptography</code>, <code>requests</code>,
-<code>dnspython</code>) and read-only. Nothing here touches a system you do not point it at.</p>
+<p class=lede>Every number here comes from these scripts. They are read-only and touch nothing you do not point them at.</p>
 
-<table><thead><tr><th>tool</th><th>question it answers</th><th>run it</th></tr></thead>
+<table><thead><tr><th>tool</th><th>question</th><th>run it</th></tr></thead>
 <tbody>{tool_rows}</tbody></table>
 
-<h2>Notes on running them</h2>
+<h2>Notes</h2>
 <ul>
-<li>Every script prints a human table by default, <code>--json</code> for automation, and exits
-non-zero at or above <code>--fail-on</code> (default <code>high</code>) so it composes in CI.</li>
-<li><code>audit_fleet.py</code> is polite by default: 8 workers, one connection per host, and it
-records unreachable hosts instead of retrying them into a false negative.</li>
-<li><code>ct_volume.py</code> talks to a free public service (crt.sh). It spaces requests, caches
-responses for 48h, measures only what is stale, and keeps an evidence URL per number. Do not raise
-<code>--workers</code> on it; do not run it in a loop.</li>
-<li>None of the credential audits verify signatures. They decode and measure. A token that fails
-these checks may still be valid for its issuer.</li>
+<li>Human table by default, <code>--json</code> for automation, non-zero exit at or above <code>--fail-on</code> for CI.</li>
+<li><code>ct_volume.py</code> uses a free public service: spaced requests, 48h cache, only stale work. Do not loop it.</li>
+<li>The credential audits decode and measure. They do not verify signatures.</li>
 </ul>
 
-<h2>What to do with the output</h2>
-<p>Rank by <em>what an attacker gains</em>, not by key size. A 2048-bit DKIM key gives mail forgery
-for one domain; a 2048-bit intermediate gives every leaf beneath it; a 2048-bit root KSK gives the
-whole DNS tree under a TLD. That ordering is what the site measures and what the
-<a href="https://github.com/ai-anant/broken-rsa-2048-hypothesis/blob/main/surface/SURFACE.md">dependency
-map</a> lays out.</p>
+<p>Rank by what an attacker gains. A DKIM key forges mail for one domain. An intermediate forges every leaf beneath it.</p>
 """
     (out / "tools.html").write_text(page("Check your own organisation", tools_body, "tools.html", generated))
 
@@ -443,9 +383,7 @@ map</a> lays out.</p>
                       '">Load a real 2048-bit DKIM record</button>')
     check_body = f"""
 <h1>Check a key in your browser</h1>
-<p class=lede>Paste a certificate, JWT, JWKS, SSH public key, DKIM record or DNSKEY line.
-Everything is parsed by JavaScript in this page. No request is made, nothing is sent
-anywhere, and there is no server-side step to trust.</p>
+<p class=lede>Paste a certificate, JWT, JWKS, SSH key, DKIM record or DNSKEY line. The page parses it locally and sends nothing.</p>
 
 <textarea id="input" spellcheck="false" placeholder="-----BEGIN CERTIFICATE-----
 …
@@ -465,26 +403,16 @@ or: 257 3 8 AwEAAaz/tAm8…   (a DNSKEY rdata line)"></textarea>
 
 <div id="out" class=panel><p class=lede>Output appears here.</p></div>
 
-<h2>What it detects</h2>
-<table><thead><tr><th>input</th><th>what it reports</th></tr></thead><tbody>
-<tr><td>PEM certificate</td><td>signature algorithm OID, key algorithm and modulus size (DER parsed directly)</td></tr>
-<tr><td>JWT</td><td><code>alg</code>, key size when you also supply the JWKS, expiry, <code>jku</code>/<code>x5u</code>/<code>kid</code> risks</td></tr>
-<tr><td>JWKS / JWK</td><td>every key's <code>kty</code>, algorithm and size</td></tr>
-<tr><td>SSH public key</td><td>type and size from the wire format (works for RSA, ECDSA, Ed25519, sk-*)</td></tr>
-<tr><td>DKIM record</td><td>key size from the DER in <code>p=</code>, plus <code>h=</code> and test-mode flags</td></tr>
-<tr><td>DNSKEY line</td><td>algorithm, KSK/ZSK flag and RSA modulus size</td></tr>
+<table><thead><tr><th>input</th><th>reported</th></tr></thead><tbody>
+<tr><td>PEM certificate</td><td>key algorithm and modulus size, parsed from DER</td></tr>
+<tr><td>JWT</td><td><code>alg</code>, size once you supply the JWKS, expiry, <code>jku</code>, <code>x5u</code>, <code>kid</code></td></tr>
+<tr><td>JWKS</td><td>every key's type, algorithm and size</td></tr>
+<tr><td>SSH public key</td><td>type and size from the wire format</td></tr>
+<tr><td>DKIM record</td><td>size from <code>p=</code>, plus <code>h=</code> and test mode</td></tr>
+<tr><td>DNSKEY line</td><td>algorithm, KSK or ZSK, modulus size</td></tr>
 </tbody></table>
 
-<div class=note>This mirrors the Python in <code>credential-audit/</code> and
-<code>surface/</code>. Two differences are deliberate: it cannot verify a signature, and it
-cannot reach your internal hosts, so for a fleet you still want
-<code>audit_fleet.py</code>. If you want the same logic without pasting material into a
-page, run the scripts locally.</div>
-
-<h2>Why a browser check is the right shape here</h2>
-<p>The question "is this key 2048-bit RSA" needs the bytes, not a service. Parsing DER and
-JWK in the page means the answer works offline, on a plane, on a customer's laptop, with
-the same code path as the repository, and no third party ever sees the token you paste.</p>
+<div class=note>It cannot verify a signature and cannot reach your hosts. For a fleet, run <code>audit_fleet.py</code>.</div>
 """
     (out / "check.html").write_text(page("Check a key in your browser", check_body, "check.html", generated))
     # Content-hashed filename: a deploy busts the CDN cache without a query string.

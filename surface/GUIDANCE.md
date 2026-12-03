@@ -5,16 +5,11 @@ Each section states what an attacker gains when the 2048-bit key falls, the conf
 that removes the dependency, and the command that proves the change from outside the
 service.
 
-Three rules apply throughout. Migrate the key rather than the protocol: a 4096-bit RSA key
-over TLS 1.3 is fine, a 2048-bit one is the exposure, so turning off TLS 1.2 changes
-nothing. Verify from the client side, because a config file that reads correctly can still
-serve the old chain. And treat every version number here as a threshold to check rather
-than a fact about your estate.
+Two rules apply throughout. Migrate the key rather than the protocol, because a 4096-bit RSA
+key over TLS 1.3 is fine and a 2048-bit one is the exposure. Verify from the client side,
+because a config file that reads correctly can still serve the old chain.
 
-Version note, December 2026: the NSA advisory as read by Valsorda points at 256-bit
-elliptic curves as the weaker link rather than RSA. Each section therefore says what the
-hedge is, which is usually to keep an RSA-4096 path while adding ML-DSA or ML-KEM, not to
-swap everything to Ed25519.
+Version note, December 2026: Valsorda reads the NSA advisory as 256-bit elliptic curves being the weaker link, so most sections keep an RSA-4096 path while adding ML-DSA or ML-KEM.
 
 ---
 
