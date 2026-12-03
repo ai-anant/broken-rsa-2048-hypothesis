@@ -176,9 +176,9 @@ CA_LIMIT=8 scripts/refresh.sh      # inventory + up to 8 stale CAs + summarise +
 
 Every 3 days is the intended cadence: 20 affected CAs, 8 per run, covering the whole
 bundle in about a week while never re-querying anything measured in the last 72 hours.
-A ready-made GitHub Action lives in `ca-analysis/ci/github-workflow.yml`; it is not in
-`.github/workflows/` because the token that created this repository lacks the `workflow`
-OAuth scope. Move it into place after `gh auth refresh -s workflow`.
+Both workflows live in `.github/workflows/`. The automation token used to maintain this
+repository cannot write there, so workflow edits are staged in `ci/workflows/` for the
+repository owner to move into place. See that directory's README.
 
 ## Site
 
