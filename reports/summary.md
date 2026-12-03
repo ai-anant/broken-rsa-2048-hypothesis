@@ -1,12 +1,12 @@
 # First-snapshot summary
 
-Generated 2026-11-30 22:30 UTC from `https://curl.se/ca/cacert.pem` (bundle `427c064216761a1e…`).
+Generated 2026-12-03 07:49 UTC from `https://curl.se/ca/cacert.pem` (bundle `e356a5219f234da6…`).
 
 ## What curl trusts
 
-- 118 unique CA certificates (118 roots, 0 intermediates)
+- 113 unique CA certificates (113 roots, 0 intermediates)
 - RSA-2048 or smaller: **20**
-- RSA key sizes: {'2048': 20, '4096': 59}
+- RSA key sizes: {'2048': 20, '4096': 54}
 - EC certificates: 39
 
 ## What is still valid behind the RSA ≤2048 CAs
