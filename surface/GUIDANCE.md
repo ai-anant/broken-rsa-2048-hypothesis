@@ -231,6 +231,31 @@ than a national strategy and usually arrives earlier.
 | browser certificate authentication | release notes for post-quantum authentication rather than key exchange |
 | DNSSEC | an algorithm registry entry and signer support for ML-DSA |
 
+## What the edges have now committed to
+
+Two posts, both dated 3 December 2026, from companies that set the pace for the rest of the web.
+
+**Chrome.** From 15 March 2027, Chrome intends to stop trusting CA keys that use ECDSA P-256
+(secp256r1) [[R23]](references.html#r23). A site whose chain includes such a CA key needs a new
+certificate from a CA that does not, and after that date Chrome shows a full-page interstitial.
+The post also advises operators to move their own server keys off ECDSA P-256 and to adopt
+`X25519MLKEM768`.
+
+That is a trust-store decision with a date, not a claim that P-256 is broken. It does give
+scenario 2 a calendar entry a year earlier than the first government deadline in the watchlist,
+and it moves first against the curve many organisations chose as their hedge against RSA.
+
+**Cloudflare.** They had planned to be fully post-quantum by 2029 and are pulling that to 2027,
+described as moving every system that depends on RSA or elliptic curve cryptography to
+post-quantum, two years sooner [[R24]](references.html#r24). 73% of browser-generated connections
+to their network are already post-quantum encrypted, and the remainder is authentication. Their
+framing matches this site's: encryption was upgraded first, and authentication is the hard half.
+
+**What to take from it.** Neither post claims a break in either primitive. Both respond to the
+same advisory this site was built around, and both now carry dates. If you plan against S2, the
+question is no longer only what a cryptanalytic advance would do, but which of your chains would
+fail a browser check on 15 March 2027.
+
 ## How to prioritise
 
 Rank by what an attacker gains, not by how easy the fix is.

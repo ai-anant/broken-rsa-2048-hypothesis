@@ -196,5 +196,23 @@
   "date": "6 Oct 2026",
   "url": "https://www.openssh.com/txt/release-10.6",
   "used": "The hybrid ssh-mldsa44-ed25519 signature, the dropped @openssh.com suffix and the WarnWeakCrypto default."
+ },
+ {
+  "id": "r23",
+  "group": "Community analysis",
+  "title": "Keeping HTTPS Connections Safe in Chrome",
+  "publisher": "Chrome Security Team, Google",
+  "date": "3 Dec 2026",
+  "url": "https://blog.google/security/keeping-https-connections-safe-in-chrome/",
+  "used": "The 15 March 2027 date for distrusting CA keys on ECDSA P-256, the interstitial, and the advice to move server keys off P-256."
+ },
+ {
+  "id": "r24",
+  "group": "Community analysis",
+  "title": "Project Quantum Leap: Cloudflare will be fully post-quantum in 2027",
+  "publisher": "Cloudflare",
+  "date": "3 Dec 2026",
+  "url": "https://blog.cloudflare.com/project-quantum-leap",
+  "used": "The pull-in from 2029 to 2027, the 73% figure for post-quantum connections, and the framing that encryption moved first and authentication is the remainder."
  }
 ]
