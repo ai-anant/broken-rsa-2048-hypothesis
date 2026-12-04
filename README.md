@@ -1,12 +1,13 @@
 # broken-rsa-2048-hypothesis
 
-**What actually breaks if RSA-2048 falls?**
+**What actually breaks if classical public-key cryptography falls?**
 
 **Live findings: https://ai-anant.github.io/broken-rsa-2048-hypothesis/**
 
-Not a thought experiment about factoring. A measurement: which parts of the public
-key infrastructure we all rely on today still have a 2048-bit RSA key in the trust
-path, and how much is still valid behind it.
+Not a thought experiment about factoring. A measurement of what breaks when the two key
+families we deploy, RSA and elliptic curves, are forgeable. The repository name predates the
+widening: the hypothesis started at RSA-2048 and now covers three scenarios, S1 RSA-2048,
+S2 256-bit elliptic curves, and S3 all classical public-key cryptography.
 
 The premise is deliberately pessimistic: assume a cryptographically relevant
 adversary can forge RSA-2048 signatures tomorrow. Everything signed by an RSA-2048

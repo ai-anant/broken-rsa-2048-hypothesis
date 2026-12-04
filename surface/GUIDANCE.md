@@ -61,6 +61,21 @@ does. Public certificates, tokens and cookies wait on the ecosystem, and that is
 years rather than quarters. For the two changes that are available this week, see
 [Do this first](#do-this-first).
 
+## Which scenario you plan for changes the answer
+
+The same move can close one scenario and open another. Read the rest of this page against this
+table.
+
+| interim move | helps S1 (RSA-2048) | helps S2 (256-bit EC) | helps S3 (all classical) |
+|--------------|---------------------|-----------------------|--------------------------|
+| Ed25519 or ECDSA instead of RSA | yes | no, it is the same family | no |
+| RSA-4096 instead of RSA-2048 | yes | yes, unless factoring reaches 4096 | no |
+| P-384 instead of P-256 | yes | yes, if the advance stops at 256 bits | no |
+| ML-KEM and ML-DSA | yes | yes | yes |
+
+Where a section below says "prefer Ed25519", that is a scenario 1 answer. If you are planning for
+scenario 2, the interim is RSA-4096 or P-384 and the destination is still post-quantum.
+
 ## Do this first
 
 A thread by @samuelstancl [[R19]](references.html#r19) makes the
@@ -293,6 +308,9 @@ ssh-keygen -t rsa -b 4096 -f /etc/ssh/ssh_host_rsa4096_key -N "" -C host-rsa4096
 Add the new host key before removing the old one. Removing first locks you out of hosts you
 administer with an RSA key.
 
+Ed25519 closes scenario 1 and does nothing for scenario 2. If you plan for both, keep the RSA-4096
+host key and move user authentication to `ssh-mldsa44-ed25519` rather than to Ed25519 alone.
+
 **Validate.**
 
 ```bash
@@ -395,6 +413,9 @@ your domains, because a forged certificate is logged even when nobody revokes it
 DANE/TLSA where you control both ends, since a pinned hash in DNS does not depend on the
 certificate being unforgeable.
 
+An ECDSA certificate is a scenario 1 fix. Under scenario 2 the RSA-4096 half of the pair is the
+safer interim, which is why both are configured above rather than one.
+
 **Tools.** `openssl` 3.5 or later. `surface/audit_fleet.py` for many hosts at once.
 
 ## Mail
@@ -477,6 +498,10 @@ policy:
 NSD signs offline, so a rollover is a re-sign and a file replacement. PowerDNS does it in
 place.
 
+The built-in BIND default uses ECDSA P-256, which is a scenario 1 answer: under scenario 2 it is
+the exposure in another family. Keep the explicit `rsasha256 4096` policy as the interim if both
+scenarios matter, and treat ECDSA as a step rather than a destination.
+
 ```bash
 pdnsutil show-zone example.com
 pdnsutil activate-zone-key example.com <keyid>
@@ -497,7 +522,9 @@ a zone inventory.
 ## Identity
 
 **Change.** Rotate the signing key and pin an algorithm allowlist in every verifier. A
-forged key mints tokens for any user at every relying party that trusts the issuer.
+forged key mints tokens for any user at every relying party that trusts the issuer. ES256 is a
+scenario 1 answer only: under scenario 2 an EC signing key is the same exposure in another
+family, and ML-DSA is the only move that helps.
 
 ```python
 ALLOWED = {"RS256", "PS256", "ES256", "EdDSA"}

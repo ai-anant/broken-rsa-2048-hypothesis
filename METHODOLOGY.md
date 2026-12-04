@@ -23,6 +23,15 @@ bundles do not.
 
 ---
 
+## 1a. Scope now covers two key families
+
+The hypothesis widened after the December 2026 advisory, which read as pointing at 256-bit
+elliptic curves rather than RSA. The CA inventory records every algorithm and size in the
+bundle, so the RSA and EC populations come from one pass. Two gaps are stated rather than
+papered over: issuance behind EC roots has not been measured with crt.sh, and the EC figures for
+served chains are chain-level counts, not per-CA totals. The RSA column is the only one with a
+subtree measurement behind it.
+
 ## 2. Certificate Transparency counts
 
 ### Why crt.sh

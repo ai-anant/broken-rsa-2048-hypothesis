@@ -180,6 +180,16 @@ def build(out: Path, generated: str) -> None:
     counted_children = sum(len(v.get("children", [])) for v in ok)
     truncated = sum(1 for v in ok if v.get("children_truncated"))
     counts = inv.get("counts", {})
+    ec_cas = sum(1 for c in inv.get("cas", []) if str(c.get("key_algorithm", "")).startswith("EC"))
+    ec_zone_names = [z["zone"] for z in dns.get("zones", [])
+                     if any("ECDSA" in k["algorithm"] or "ED25519" in k["algorithm"] for k in z["keys"])]
+    rsa_zone_names = [z["zone"] for z in dns.get("zones", [])
+                      if any("RSA" in k["algorithm"] for k in z["keys"])]
+    fleet_ok = [r for r in tls.get("results", []) if r.get("status") == "ok"]
+    ec_chain_hosts = [r for r in fleet_ok
+                      if any(str(c.get("key", "")).startswith(("EC-", "Ed")) for c in r.get("chain", []))]
+    rsa_chain_hosts = [r for r in fleet_ok
+                       if any(str(c.get("key", "")).startswith("RSA-") for c in r.get("chain", []))]
 
     stamps = {str(d.get("generated_at", ""))[:10] for d in
               (inv, load(ROOT / "ca-analysis/data/ct_volume.json"), load(ROOT / "surface/data/dnssec.json"),
@@ -208,8 +218,8 @@ def build(out: Path, generated: str) -> None:
         for r in [x for x in tls.get("results", []) if x.get("affected")][:8]
     )
     body = f"""
-<h1>What breaks if RSA-2048 falls</h1>
-<p class=lede>How much of the public key infrastructure still depends on 2048-bit RSA, and what stays valid behind it.</p>
+<h1>What breaks if classical public-key cryptography falls</h1>
+<p class=lede>Two key families protect almost everything we do: RSA and elliptic curves. This site counts what each one holds, and what it would cost if either fell.</p>
 
 <h2>How this started</h2>
 <p>This site was built in the first week of December 2026, in the middle of a fortnight of
@@ -221,10 +231,18 @@ and it does not mention RSA at all. Days later the NSA
 advised accelerating PQC adoption <a href="references.html#r2">[R2]</a>, and Valsorda's
 reading <a href="references.html#r17">[R17]</a> of that advisory is that 256-bit elliptic curves may be the weaker link, with RSA
 and P-384 as an interim.</p>
-<p>None of it says RSA-2048 is broken today. It does make the question practical. If a
-2048-bit key fell, what would actually break? TLS and SSH are the obvious answers. This site
-looks for the rest, counts what is exposed, and suggests configuration changes that move an
-estate closer to a PQC-compliant posture.</p>
+<p>None of it says RSA-2048 is broken today, and the advisory does not say that elliptic curves
+are broken either. It says the question is open, and it is no longer only about RSA. So the site
+asks the wider question: if the classical public-key cryptography we deploy today were
+forgeable, what would break?</p>
+
+<h2>Three scenarios, not one</h2>
+<table><thead><tr><th>scenario</th><th>what is forgeable</th><th>what it takes</th></tr></thead><tbody>
+<tr><td><b>S1</b></td><td>RSA-2048</td><td>a factoring advance, published or not</td></tr>
+<tr><td><b>S2</b></td><td>P-256, X25519 and Ed25519</td><td>an elliptic-curve discrete-log advance at 256 bits</td></tr>
+<tr><td><b>S3</b></td><td>all of it, at any deployed size</td><td>both of the above, or a quantum machine</td></tr>
+</tbody></table>
+<p><a href="hypothesis.html">Why those three, and what would falsify each</a></p>
 
 <p>Some of the migration is blocked by the ecosystem rather than by intent: PQC signatures do
 not fit in cookies or common header limits, public CAs do not issue PQC certificates, and
@@ -233,12 +251,12 @@ identity providers do not sign with PQC. Those limits are set out in
 listed them, and the surfaces with no upgrade path at all are dated and listed separately.</p>
 
 <div class="grid">
-  <div class="card hot"><div class=n>{fmt(subtree)}</div><div class=l>unexpired certificates behind the {len(ok)} measured RSA-2048 roots, one level into their child CAs</div></div>
-  <div class="card"><div class=n>{counts.get('rsa_affected', 0)}/{counts.get('total_unique', 0)}</div><div class=l>CAs in curl's trust store using RSA-2048</div></div>
-  <div class="card hot"><div class=n>{dns.get('zones_affected', 0)}/{dns.get('zones_total', 0)}</div><div class=l>DNSSEC zones on RSA ≤2048 or SHA-1</div></div>
-  <div class="card hot"><div class=n>{oidc.get('issuers_with_rsa2048', 0)}/{oidc.get('issuers_readable', 0)}</div><div class=l>identity providers signing with RSA-2048</div></div>
-  <div class="card hot"><div class=n>{tls.get('affected_pct', 0)}%</div><div class=l>of reachable top-300 sites carry RSA-2048 in the chain</div></div>
-  <div class="card"><div class=n>{dkim.get('affected', 0)}</div><div class=l>DKIM records at RSA ≤2048</div></div>
+  <div class="card hot"><div class=n>{fmt(subtree)}</div><div class=l>unexpired certificates behind the {len(ok)} measured RSA-2048 roots (scenario 1)</div></div>
+  <div class="card"><div class=n>{counts.get('rsa_affected', 0)}/{counts.get('total_unique', 0)}</div><div class=l>trusted CAs on RSA-2048 (scenario 1)</div></div>
+  <div class="card hot"><div class=n>{ec_cas}/{counts.get('total_unique', 0)}</div><div class=l>trusted CAs on elliptic curves (scenario 2)</div></div>
+  <div class="card hot"><div class=n>{len(ec_chain_hosts)}/{len(fleet_ok)}</div><div class=l>reachable top-300 hosts with an EC key in the chain (scenario 2)</div></div>
+  <div class="card hot"><div class=n>{len(ec_zone_names)}/{dns.get('zones_total', 0)}</div><div class=l>DNSSEC zones signed with ECDSA (scenario 2)</div></div>
+  <div class="card"><div class=n>{oidc.get('issuers_with_rsa2048', 0)}/{oidc.get('issuers_readable', 0)}</div><div class=l>identity providers signing with RSA, none with EC</div></div>
 </div>
 
 <div class=note>Roots sign intermediates, not leaves. Counting direct issuance alone understates exposure by four orders of magnitude, so the first number walks one level down.</div>
@@ -287,7 +305,7 @@ listed them, and the surfaces with no upgrade path at all are dated and listed s
                               for v in unresolved)
     body = f"""
 <h1>Certificate Authorities</h1>
-<p class=lede>{counts.get('rsa_affected', 0)} of {counts.get('total_unique', 0)} certificates in curl's bundle use RSA-2048. {len(ok)} resolved and verified against crt.sh.</p>
+<p class=lede>{counts.get('rsa_affected', 0)} of {counts.get('total_unique', 0)} certificates in curl's bundle use RSA-2048 and {ec_cas} use elliptic curves. {len(ok)} RSA-2048 roots resolved and verified against crt.sh; the EC roots are inventoried but not yet measured for issuance.</p>
 
 <div class=grid>
  <div class=card><div class=n>{fmt(direct)}</div><div class=l>signed directly</div></div>
@@ -336,7 +354,7 @@ listed them, and the surfaces with no upgrade path at all are dated and listed s
 <p class=lede>Certificates are one dependency. RSA-2048 also signs DNS, mail and identity tokens. Every row below was measured on the date in the footer.</p>
 
 <h2>DNSSEC</h2>
-<p>The root KSK and ZSK are both RSASHA256-2048. A forged KSK re-signs a TLD delegation with no CA and no browser warning.</p>
+<p>The root KSK and ZSK are both RSASHA256-2048, which is scenario 1. Nine of the 23 zones measured are signed with ECDSA instead, which moves them to scenario 2 rather than out of danger.</p>
 <div class=grid>
  <div class="card hot"><div class=n>{dns.get('zones_affected', 0)}/{dns.get('zones_total', 0)}</div><div class=l>zones on RSA ≤2048 or SHA-1</div></div>
  <div class=card><div class=n>{dns.get('zones_with_rsa', 0)}</div><div class=l>zones signed with RSA at all</div></div>
@@ -352,7 +370,7 @@ listed them, and the surfaces with no upgrade path at all are dated and listed s
 <table><thead><tr><th>issuer</th><th>signing keys</th><th>verdict</th></tr></thead><tbody>{oidc_rows}</tbody></table>
 
 <h2>TLS fleet</h2>
-<p>{tls.get('domains_affected', 0)} of {tls.get('domains_probed', 0)} reachable top-300 domains ({tls.get('affected_pct', 0)}%) carry RSA-2048 in the chain: {tls.get('weak_leaf_only', 0)} in the leaf, {tls.get('weak_via_intermediate', 0)} at an intermediate, {tls.get('weak_via_root', 0)} at a root.</p>
+<p>{tls.get('domains_affected', 0)} of {tls.get('domains_probed', 0)} reachable top-300 domains ({tls.get('affected_pct', 0)}%) carry RSA-2048 in the chain: {tls.get('weak_leaf_only', 0)} in the leaf, {tls.get('weak_via_intermediate', 0)} at an intermediate, {tls.get('weak_via_root', 0)} at a root. Under scenario 2 the same sample puts {len(ec_chain_hosts)} of {len(fleet_ok)} hosts at risk through an elliptic-curve key anywhere in the chain.</p>
 <p class=pill>requested {tls.get('domains_requested', 0)} · unreachable {tls.get('domains_failed', 0)}</p>
 <p><a href="https://github.com/ai-anant/broken-rsa-2048-hypothesis/blob/main/reports/surface.md">Every domain</a></p>
 
