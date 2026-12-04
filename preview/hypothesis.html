@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hypothesis · broken-rsa-2048-hypothesis</title>
+<link rel="stylesheet" href="style.css">
+</head><body><div style="background:#1f6feb;color:#fff;padding:8px 16px;font:13px/1.4 system-ui;text-align:center">Preview: the widened hypothesis (S1 RSA, S2 EC, S3 all classical). Not the live site. <a href="/broken-rsa-2048-hypothesis/" style="color:#fff;text-decoration:underline">Back to live</a></div>
+<header><div class="wrap">
+<div class="brand">broken<span>-</span>rsa<span>-</span>2048</div>
+<nav><a href="index.html">Overview</a><a href="hypothesis.html">Hypothesis</a><a href="ca.html">CAs</a><a href="surface.html">Surface</a><a href="check.html">Check</a><a href="guidance.html">Guidance</a><a href="references.html">References</a><a href="tools.html">Tools</a><a href="hygiene.html">Hygiene</a><a href="method.html" class=on>Method</a></nav>
+</div></header>
+<main class="wrap"><div class="md"><h1 id="hypothesis">Hypothesis</h1>
+<p>The premise has widened. We no longer assume that one primitive falls. The question is what
+breaks when <strong>classical public-key cryptography is forgeable</strong>, and that splits into three
+scenarios worth planning against separately.</p>
+<h2 id="the-scenarios">The scenarios</h2>
+<table>
+<thead>
+<tr>
+<th>id</th>
+<th>what is broken</th>
+<th>what it takes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>S1</strong></td>
+<td>RSA-2048</td>
+<td>a factoring advance, published or not</td>
+</tr>
+<tr>
+<td><strong>S2</strong></td>
+<td>256-bit elliptic curves: P-256, X25519, Ed25519</td>
+<td>an elliptic-curve discrete-log advance at that size</td>
+</tr>
+<tr>
+<td><strong>S3</strong></td>
+<td>all classical public-key cryptography, factoring and elliptic curves at any deployed size</td>
+<td>both of the above, or a quantum machine</td>
+</tr>
+</tbody>
+</table>
+<p>S2 is on the table because the December 2026 advisory, read by Valsorda, points at 256-bit
+elliptic curves as the likelier weakness rather than RSA. S3 is included because a migration
+plan that survives S1 and S2 and collapses under S3 is not a plan, it is a delay.</p>
+<p>The three scenarios share one property that matters for measurement: each is falsifiable, and
+each has a different set of affected keys.</p>
+<h2 id="h1-both-key-families-protect-most-of-the-trust-store">H1. Both key families protect most of the trust store</h2>
+<p><strong>Claim.</strong> RSA and elliptic-curve keys each dominate a large share of the certificates a client
+trusts, so neither can be dismissed as legacy.</p>
+<p><strong>Measurement.</strong> <code>ca-analysis/ca_inventory.py</code> on curl's bundle: algorithm and size per
+certificate.</p>
+<p><strong>Falsified if.</strong> One family is a rounding error, below 5% of the store.</p>
+<p><strong>Status.</strong> Of 113 certificates, 74 are RSA (20 at 2048 bits, 54 at 4096) and 39 are EC (35
+P-384, 3 P-256, 1 P-521). Neither family is marginal. S1 and S2 each touch a third to two thirds
+of the store.</p>
+<h2 id="h2-both-families-still-have-live-material-in-circulation">H2. Both families still have live material in circulation</h2>
+<p><strong>Claim.</strong> The exposure is not historical. Both key families are in active use in served chains
+and in signed DNS zones.</p>
+<p><strong>Measurement.</strong> <code>ct_volume.py</code> counts unexpired issuance behind RSA roots; <code>audit_fleet.py</code>
+records the key type of every certificate in a served chain; <code>audit_dnssec.py</code> records the
+algorithm of every zone's keys.</p>
+<p><strong>Falsified if.</strong> Either family appears only in expired or unused material.</p>
+<p><strong>Status.</strong> 14,328,896 unexpired certificates sit behind RSA-2048 roots. In a top-300 sample,
+86 of 191 reachable hosts serve a chain containing an EC key and 115 a chain containing RSA.
+Nine of 23 DNS zones are signed with ECDSA, twelve with RSA.</p>
+<h2 id="h3-exposure-concentrates-in-the-intermediate-layer-for-both-families">H3. Exposure concentrates in the intermediate layer, for both families</h2>
+<p><strong>Claim.</strong> Roots sign intermediates rather than leaves, so counting what a root signs directly
+understates exposure. The same is true of an EC root.</p>
+<p><strong>Measurement.</strong> <code>ct_volume.py</code> walks one level into each CA's child CAs.</p>
+<p><strong>Falsified if.</strong> The subtree to direct ratio is close to 1.</p>
+<p><strong>Status.</strong> Measured for RSA: Amazon Root CA 1 signs 40 certificates directly and carries
+13,739,317 through its children. The equivalent walk for EC roots is not yet done, and the EC
+figures on this site are chain-level rather than issuance-level. That is a stated gap, not a
+finding.</p>
+<h2 id="h4-the-dependency-sits-outside-the-certificate-system">H4. The dependency sits outside the certificate system</h2>
+<p><strong>Claim.</strong> The same two families protect DNS, mail, identity tokens and SSH, so a break in either
+lands in places a certificate inventory will not show.</p>
+<p><strong>Measurement.</strong> The surface scripts, each against live data.</p>
+<p><strong>Falsified if.</strong> Those surfaces turn out to be algorithm-agnostic or unused.</p>
+<p><strong>Status.</strong> All twelve readable identity providers sign with RSA and none with EC. Every DKIM
+record found is RSA. Nine DNS zones are ECDSA. SSH defaults to Ed25519, which is S2, not S1.
+The dependency is not one primitive in one place.</p>
+<h2 id="scenario-matrix">Scenario matrix</h2>
+<p>Which surface breaks in which scenario. "Both" means the surface carries keys from both families
+and is exposed either way.</p>
+<table>
+<thead>
+<tr>
+<th>surface</th>
+<th>S1: RSA-2048</th>
+<th>S2: 256-bit EC</th>
+<th>S3: all classical</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Public TLS chains</td>
+<td>breaks RSA chains</td>
+<td>breaks EC chains</td>
+<td>breaks</td>
+</tr>
+<tr>
+<td>CA issuance</td>
+<td>20 of 113 roots</td>
+<td>39 of 113 roots</td>
+<td>breaks</td>
+</tr>
+<tr>
+<td>DNSSEC</td>
+<td>12 of 23 zones</td>
+<td>9 of 23 zones</td>
+<td>breaks</td>
+</tr>
+<tr>
+<td>OIDC and JWT</td>
+<td>12 of 12 readable issuers</td>
+<td>none measured</td>
+<td>breaks</td>
+</tr>
+<tr>
+<td>DKIM</td>
+<td>19 of 19 records</td>
+<td>none measured</td>
+<td>breaks</td>
+</tr>
+<tr>
+<td>SSH authentication</td>
+<td>RSA keys in use</td>
+<td>Ed25519 keys, the default</td>
+<td>breaks</td>
+</tr>
+<tr>
+<td>Code signing</td>
+<td>RSA-signed artefacts</td>
+<td>EC-signed artefacts</td>
+<td>breaks</td>
+</tr>
+<tr>
+<td>Firmware</td>
+<td>RSA signing keys</td>
+<td>EC signing keys</td>
+<td>breaks</td>
+</tr>
+</tbody>
+</table>
+<h2 id="what-would-change-the-conclusion">What would change the conclusion</h2>
+<ul>
+<li>A published factorisation, a published elliptic-curve result, a reproducible demonstration, or
+  an advisory that cites one. A claim circulated on social media is not a finding, however
+  urgent it reads, and a migration plan should not move on it.</li>
+<li>A CRQC timeline measured in decades rather than years, which would make all three scenarios
+  true but unhurried.</li>
+<li>Standardised migration with hybrid certificates deployed at the root and intermediate layers,
+  which would shrink the counts without anyone acting.</li>
+<li>Evidence that clients already reject classical chains, which would make the unexpired counts
+  overstate what is reachable.</li>
+</ul>
+<h2 id="scoring">Scoring</h2>
+<p>Every report states, per CA and per credential, one of:</p>
+<table>
+<thead>
+<tr>
+<th>verdict</th>
+<th>meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>critical</code></td>
+<td>broken today, independent of any scenario: DSA-1024, SHA-1, <code>alg=none</code></td>
+</tr>
+<tr>
+<td><code>high</code></td>
+<td>forgeable in the scenario under discussion</td>
+</tr>
+<tr>
+<td><code>medium</code></td>
+<td>depends on configuration, or on data we could not obtain</td>
+</tr>
+<tr>
+<td><code>low</code></td>
+<td>hygiene issue that compounds the above</td>
+</tr>
+<tr>
+<td><code>ok</code></td>
+<td>survives the scenario</td>
+</tr>
+</tbody>
+</table>
+<p>A verdict is only meaningful with its scenario attached. The same 2048-bit RSA key is <code>high</code>
+under S1, <code>ok</code> under S2 and <code>high</code> under S3. This site labels which it means.</p></div></main>
+<footer><div class="wrap">
+Data captured 2026-12-03 and 2026-12-04. Page built 2026-12-04 03:47 UTC. Sources: curl's bundle, Certificate Transparency, DNS, OIDC discovery and live TLS chains. Every number traces to a commit. A dependency map, not a claim that RSA-2048 is broken.
+</div></footer></body></html>

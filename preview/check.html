@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Check a key in your browser · broken-rsa-2048-hypothesis</title>
+<link rel="stylesheet" href="style.css">
+</head><body><div style="background:#1f6feb;color:#fff;padding:8px 16px;font:13px/1.4 system-ui;text-align:center">Preview: the widened hypothesis (S1 RSA, S2 EC, S3 all classical). Not the live site. <a href="/broken-rsa-2048-hypothesis/" style="color:#fff;text-decoration:underline">Back to live</a></div>
+<header><div class="wrap">
+<div class="brand">broken<span>-</span>rsa<span>-</span>2048</div>
+<nav><a href="index.html">Overview</a><a href="hypothesis.html">Hypothesis</a><a href="ca.html">CAs</a><a href="surface.html">Surface</a><a href="check.html" class=on>Check</a><a href="guidance.html">Guidance</a><a href="references.html">References</a><a href="tools.html">Tools</a><a href="hygiene.html">Hygiene</a><a href="method.html">Method</a></nav>
+</div></header>
+<main class="wrap">
+<h1>Check a key in your browser</h1>
+<p class=lede>Paste a certificate, JWT, JWKS, SSH key, DKIM record or DNSKEY line. The page parses it locally and sends nothing.</p>
+
+<textarea id="input" spellcheck="false" placeholder="-----BEGIN CERTIFICATE-----
+…
+-----END CERTIFICATE-----
+
+or: eyJhbGciOiJSUzI1NiIs…   (a JWT)
+or: {"keys":[{"kty":"RSA","n":"…"}]}   (a JWKS)
+or: ssh-ed25519 AAAA… user@host
+or: v=DKIM1; k=rsa; p=MIIBIjAN…
+or: 257 3 8 AwEAAaz/tAm8…   (a DNSKEY rdata line)"></textarea>
+
+<div class=row>
+  <button id="go">Analyse</button>
+  <button class=ghost data-sample="v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAvWyktrIL8DO/+UGvMbv7cPd/Xogpbs7pgVw8y9ldO6AAMmg8+ijENl/c7Fb1MfKM7uG3LMwAr0dVVKyM+mbkoX2k5L7lsROQr0Z9gGSpu7xrnZOa58+/pIhd2Xk/DFPpa5+TKbWodbsSZPRN8z0RY5x59jdzSclXlEyN9mEZdmOiKTsOP6A7vQxfSya9jg5N81dfNNvP7HnWejMMsKyIMrXptxOhIBuEYH67JDe98QgX14oHvGM2Uz53if/SW8MF09rYh9sp4ZsaWLIg6T343JzlbtrsGRGCDJ9JPpxRWZimtz+Up/BlKzT6sCCrBihb/Bi3pZiEBB4Ui/vruL5RCQIDAQAB">Load a real 2048-bit DKIM record</button>
+  <span class=hint>⌘/Ctrl + Enter</span>
+</div>
+
+<div id="out" class=panel><p class=lede>Output appears here.</p></div>
+
+<table><thead><tr><th>input</th><th>reported</th></tr></thead><tbody>
+<tr><td>PEM certificate</td><td>key algorithm and modulus size, parsed from DER</td></tr>
+<tr><td>JWT</td><td><code>alg</code>, size once you supply the JWKS, expiry, <code>jku</code>, <code>x5u</code>, <code>kid</code></td></tr>
+<tr><td>JWKS</td><td>every key's type, algorithm and size</td></tr>
+<tr><td>SSH public key</td><td>type and size from the wire format</td></tr>
+<tr><td>DKIM record</td><td>size from <code>p=</code>, plus <code>h=</code> and test mode</td></tr>
+<tr><td>DNSKEY line</td><td>algorithm, KSK or ZSK, modulus size</td></tr>
+</tbody></table>
+
+<div class=note>It cannot verify a signature and cannot reach your hosts. For a fleet, run <code>audit_fleet.py</code>.</div>
+</main>
+<footer><div class="wrap">
+Data captured 2026-12-03 and 2026-12-04. Page built 2026-12-04 03:47 UTC. Sources: curl's bundle, Certificate Transparency, DNS, OIDC discovery and live TLS chains. Every number traces to a commit. A dependency map, not a claim that RSA-2048 is broken.
+</div></footer><script src="check.3820033c97.js"></script></body></html>
