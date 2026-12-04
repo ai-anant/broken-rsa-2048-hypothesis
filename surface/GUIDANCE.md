@@ -238,6 +238,32 @@ since a config file that reads correctly can still serve the old chain.
 Version note, December 2026: Valsorda reads the NSA advisory as 256-bit elliptic curves being
 the weaker link, so most sections keep an RSA-4096 path while adding ML-DSA or ML-KEM.
 
+## Running it as a programme
+
+Cryptographic migration is an inventory problem first, an architecture problem second and a
+procurement problem third. No tool on this page does the middle or the last one for you.
+
+| stage | what it means | already here | only you can do |
+|-------|---------------|--------------|-----------------|
+| 1. Inventory | know where cryptography protects data you care about | `credential-audit/`, `surface/audit_*`, the CA analysis | classify the data, give every legacy dependency an owner and a retirement date |
+| 2. Key establishment | turn on hybrid key exchange where both ends support it | [Do this first](#do-this-first) | sequence it by exposure, not by convenience |
+| 3. Signatures, PKI and identity | the hard track: certificates, tokens, trust anchors | [No upgrade path yet](#no-upgrade-path-yet-as-of-3-december-2026), [Identity](#identity) | architectural change, because a token that no longer fits is a design problem |
+| 4. Validation | prove that function, tenant isolation, availability and recovery survived | the Validate commands in every section | failure injection, rollback drills, capacity tests |
+| 5. Vendors | make support a contract term rather than a hope | [Watchlist](#watchlist) | open the tickets, ask for dates, put them in the renewal |
+
+Two cautions that the measurements on this site support.
+
+The easy win is genuinely easy, which makes it easy to mistake for progress. Post-quantum key
+exchange says nothing about whether the certificate or the token above it can move.
+
+A signature migration is not a size change. A token that will not fit in a cookie is fixed by
+holding the token server side, not by hunting for a smaller signature, and a certificate chain
+that will not fit in a handshake is a design problem before it is a procurement one.
+
+Make agility a requirement rather than a virtue. The algorithm should be a parameter with a
+tested replacement path, and you should exercise that path once before you need it, while the
+failure is cheap.
+
 ## OpenSSH
 
 **Change.** Stop using 2048-bit RSA for authentication and refuse SHA-1 signatures. These are
@@ -652,6 +678,19 @@ openssl version -a
 ```
 
 **Tools.** The language toolchains listed, plus `ldd` or `otool`.
+
+## Questions for your vendors
+
+Ask for a date and a version. "We are evaluating post-quantum cryptography" is not an answer, and
+it should not survive a renewal review.
+
+| vendor | ask | what a yes unlocks |
+|--------|-----|--------------------|
+| public certificate authority | which CA/Browser Forum ballot, and when, for ML-DSA issuance, and into which logs | the public TLS row in the blocked register |
+| identity provider | when will discovery advertise ML-DSA, and in which JWKS | tokens and session cookies |
+| cloud KMS | ML-KEM decapsulation, not only ML-DSA signing, plus key wrapping and audit parity | HSM-backed keys |
+| SSH and code-signing tooling | ML-DSA key support, and LMS or XMSS for firmware | authentication and firmware signatures |
+| network appliances | hybrid key exchange support, and the firmware version that carries it | middleboxes that terminate TLS |
 
 ## Definition of done
 
