@@ -28,7 +28,7 @@ import markdown
 ROOT = Path(__file__).resolve().parent.parent
 NAV = [("index.html", "Overview"), ("hypothesis.html", "Hypothesis"),
        ("ca.html", "CAs"), ("surface.html", "Surface"),
-       ("check.html", "Check"), ("guidance.html", "Guidance"),
+       ("check.html", "Check"), ("guidance.html", "Guidance"), ("references.html", "References"),
        ("tools.html", "Tools"), ("hygiene.html", "Hygiene"), ("method.html", "Method")]
 
 REPO = "https://github.com/ai-anant/broken-rsa-2048-hypothesis/blob/main/"
@@ -208,12 +208,12 @@ def build(out: Path, generated: str) -> None:
 <h2>How this started</h2>
 <p>This site was built in the first week of December 2026, in the middle of a fortnight of
 speculation about cryptographic primitives.</p>
-<p>The <a href="https://cirg.org/statements/1/">CIRG statement</a> took two weeks to appear
+<p>The CIRG statement <a href="references.html#r1">[R1]</a> took two weeks to appear
 after Anthropic shared the finding with reviewers. In that gap, people assumed RSA-2048 had
 fallen. When it published it was about lattice cryptography and the post-quantum standards,
-and it does not mention RSA at all. Days later the <a href="https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/">NSA
-advised accelerating PQC adoption</a>, and <a href="https://words.filippo.io/nsa-advisory/">Valsorda's
-reading</a> of that advisory is that 256-bit elliptic curves may be the weaker link, with RSA
+and it does not mention RSA at all. Days later the NSA
+advised accelerating PQC adoption <a href="references.html#r2">[R2]</a>, and Valsorda's
+reading <a href="references.html#r17">[R17]</a> of that advisory is that 256-bit elliptic curves may be the weaker link, with RSA
 and P-384 as an interim.</p>
 <p>None of it says RSA-2048 is broken today. It does make the question practical. If a
 2048-bit key fell, what would actually break? TLS and SSH are the obvious answers. This site
@@ -396,6 +396,32 @@ listed them, and the surfaces with no upgrade path at all are dated and listed s
 <p>Rank by what an attacker gains. A DKIM key forges mail for one domain. An intermediate forges every leaf beneath it.</p>
 """
     (out / "tools.html").write_text(page("Check your own organisation", tools_body, "tools.html", generated, data_dates))
+
+    # ---------- references ----------
+    refs = json.loads((ROOT / "site/references.json").read_text())
+    groups: dict[str, list[dict]] = {}
+    for r in refs:
+        groups.setdefault(r["group"], []).append(r)
+    blocks = []
+    for group, items in groups.items():
+        rows = "".join(
+            f'<tr id="{r["id"]}"><td class=num><a href="#{r["id"]}">[{r["id"].upper()}]</a></td>'
+            f'<td><a href="{html.escape(r["url"])}">{html.escape(r["title"])}</a><br>'
+            f'<span class=hint>{html.escape(r["publisher"])} · {html.escape(r["date"])}</span></td>'
+            f'<td>{html.escape(r["used"])}</td></tr>'
+            for r in items
+        )
+        blocks.append(f"<h2>{html.escape(group)}</h2><table><thead><tr><th>ref</th><th>source</th>"
+                      f"<th>what it informs</th></tr></thead><tbody>{rows}</tbody></table>")
+    refs_body = f"""
+<h1>References</h1>
+<p class=lede>Every external claim on this site resolves to an entry here. The text is our reading
+of these sources, not a reproduction, and where a source is a conversation rather than a document
+we say so.</p>
+<p class=hint>{len(refs)} entries, last reviewed 3 December 2026.</p>
+{''.join(blocks)}
+"""
+    (out / "references.html").write_text(page("References", refs_body, "references.html", generated, data_dates))
 
     # ---------- in-browser checker ----------
     dkim_sample = ""

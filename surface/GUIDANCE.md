@@ -22,7 +22,7 @@ names what you need, and the catalogue at the end says where to get it.
 
 ## Ecosystem limits
 
-The list below follows a thread by [@manicode](https://x.com/manicode/status/2128404406911782984).
+The list below follows a thread by @manicode [[R18]](references.html#r18).
 These are ecosystem constraints rather than missing intent, and they are why this page separates
 what to change now from what has to wait.
 
@@ -63,7 +63,7 @@ years rather than quarters. For the two changes that are available this week, se
 
 ## Do this first
 
-A [thread by @samuelstancl](https://x.com/samuelstancl/status/2128417427948179661) makes the
+A thread by @samuelstancl [[R19]](references.html#r19) makes the
 practical point: if RSA-2048 or 25519 fell, most of the surface would be handled by the large
 providers, and an average software company has two things it can do now. Both are checks that
 take a minute.
@@ -93,7 +93,7 @@ sshd logs a warning by default when a client uses key agreement that is not post
 safe, because `WarnWeakCrypto` is enabled, so the server logs tell you which clients still
 need upgrading.
 
-**Move SSH authentication to post-quantum.** OpenSSH 10.6, released 2026-10-06, enabled the
+**Move SSH authentication to post-quantum.** OpenSSH 10.6 [[R22]](references.html#r22), released 2026-10-06, enabled the
 hybrid `ssh-mldsa44-ed25519` signature. From the release notes:
 
 > All: enable hybrid post-quantum ssh-mldsa44-ed25519 signature algorithm. Note that this no
@@ -163,10 +163,10 @@ the tempo, and none of them changes the technical blockers above.
 
 | who | document | algorithms | timeline | hybrid |
 |-----|----------|------------|----------|--------|
-| US, civil | [NIST IR 8547](https://nvlpubs.nist.gov/nistpubs/ir/2024/NIST.IR.8547.ipd.pdf) (draft, Nov 2024) | ML-KEM (FIPS 203), ML-DSA (FIPS 204), SLH-DSA (FIPS 205), plus LMS and XMSS for firmware | classical signatures and key establishment disallowed after 2035, with the 112-bit parameter sets deprecated after 2030 | not mandated, left to the protocol |
-| UK | [NCSC PQC migration timelines](https://www.ncsc.gov.uk/guidance/pqc-migration-timelines) | the same NIST set | 2028 define goals and complete discovery, 2031 complete the highest-priority migration and refine the plan, 2035 complete | expects hybrid key exchange, and notes no industrial standard for it yet |
-| Germany | [BSI TR-02102-2](https://www.bsi.bund.de/EN/Themen/Unternehmen-und-Organisationen/Standards-und-Zertifizierung/Technische-Richtlinien/TR-nach-Thema-sortiert/tr02102/tr02102_node.html) v2026-01 | hybrid ML-KEM groups | recommends hybrid now, ahead of any deadline | `SecP256r1MLKEM768` and `SecP384r1MLKEM1024` recommended, `X25519MLKEM768` also usable |
-| EU | [Commission Recommendation, April 2024](https://digital-strategy.ec.europa.eu/en/library/recommendation-coordinated-implementation-roadmap-transition-post-quantum-cryptography) and the [roadmap, June 2025](https://digital-strategy.ec.europa.eu/en/library/coordinated-implementation-roadmap-transition-post-quantum-cryptography) | the NIST set | a coordinated Member State timetable, with the milestones in the roadmap document | coordination rather than algorithm choice |
+| US, civil | NIST IR 8547 [[R16]](references.html#r16) (draft, Nov 2024) | ML-KEM (FIPS 203), ML-DSA (FIPS 204), SLH-DSA (FIPS 205), plus LMS and XMSS for firmware | classical signatures and key establishment disallowed after 2035, with the 112-bit parameter sets deprecated after 2030 | not mandated, left to the protocol |
+| UK | NCSC PQC migration timelines [[R4]](references.html#r4) | the same NIST set | 2028 define goals and complete discovery, 2031 complete the highest-priority migration and refine the plan, 2035 complete | expects hybrid key exchange, and notes no industrial standard for it yet |
+| Germany | BSI TR-02102-2 [[R5]](references.html#r5) v2026-01 | hybrid ML-KEM groups | recommends hybrid now, ahead of any deadline | `SecP256r1MLKEM768` and `SecP384r1MLKEM1024` recommended, `X25519MLKEM768` also usable |
+| EU | Commission Recommendation, April 2024 [[R6]](references.html#r6) and the roadmap, June 2025 [[R7]](references.html#r7) | the NIST set | a coordinated Member State timetable, with the milestones in the roadmap document | coordination rather than algorithm choice |
 
 The US national security track, CNSA 2.0, is stricter than all four and applies to national
 security systems rather than to commercial estates, so it is not compared here.
@@ -193,13 +193,13 @@ cleared. Policy entries below were read from the primary documents on 3 December
 
 | jurisdiction | instrument | date | what it requires |
 |--------------|------------|------|------------------|
-| United States, federal | [OMB M-26-15](https://www.whitehouse.gov/wp-content/uploads/2026/06/M-26-15-Execution-of-the-Migration-to-Post-Quantum-Cryptography.pdf) | 22 Jun 2026 | five phases: discovery 2026 to 2027, pilots 2027 to 2028, prioritised migration 2028 to 2030, signature migration 2031, full migration by 2035 |
-| United Kingdom | [NCSC migration timelines](https://www.ncsc.gov.uk/guidance/pqc-migration-timelines) | 2025 | 2028 goals and discovery, 2031 highest-priority migration, 2035 complete |
-| Germany | [BSI TR-02102-2](https://www.bsi.bund.de/EN/Themen/Unternehmen-und-Organisationen/Standards-und-Zertifizierung/Technische-Richtlinien/TR-nach-Thema-sortiert/tr02102/tr02102_node.html) | v2026-01 | hybrid key agreement recommended now: `SecP256r1MLKEM768` and `SecP384r1MLKEM1024` under RFC 10024, with `X25519MLKEM768` usable |
-| European Union | [Commission Recommendation](https://digital-strategy.ec.europa.eu/en/library/recommendation-coordinated-implementation-roadmap-transition-post-quantum-cryptography), [roadmap](https://digital-strategy.ec.europa.eu/en/library/coordinated-implementation-roadmap-transition-post-quantum-cryptography) and the [joint statement of 18 member states](https://nukib.gov.cz/en/infoservis-en/news/2209-eu-member-states-warn-of-the-quantum-threat-and-call-for-the-transition-to-post-quantum-cryptography/) | Apr 2024, Jun 2025, Jan 2025 | a coordinated Member State timetable, with the joint statement carrying no legal force |
-| Sweden | [NCSC recommendations](https://www.ncsc.se/siteassets/publikationer/nationella-rekommendationer-for-overgangen-till-kvantsaker-kryptografi-2026_tga.pdf) | 2026 | two deadlines, 2030 and 2035, split by sensitivity |
-| Hong Kong | [Quantum Preparedness of Hong Kong's Banking Sector](https://www.hkma.gov.hk/media/eng/doc/key-information/press-release/2026/20260727e3a1.pdf) | Jul 2026 | transition for the banking sector between 2030 and 2035 |
-| Singapore | [Quantum-Safe Migration Handbook](https://isomer-user-content.by.gov.sg/36/350e4bd5-fa25-4609-8e78-5e159d9da245/CSA's%20Quantum-Safe%20Handbook%20V1%20Dtd%2016%20Jul%2026.pdf) | 2026 | critical information infrastructure: migration plan to the regulator by 31 March 2027, new procurement from 1 January 2028, completion by 31 December 2031 |
+| United States, federal | OMB M-26-15 [[R3]](references.html#r3) | 22 Jun 2026 | five phases: discovery 2026 to 2027, pilots 2027 to 2028, prioritised migration 2028 to 2030, signature migration 2031, full migration by 2035 |
+| United Kingdom | NCSC migration timelines [[R4]](references.html#r4) | 2025 | 2028 goals and discovery, 2031 highest-priority migration, 2035 complete |
+| Germany | BSI TR-02102-2 [[R5]](references.html#r5) | v2026-01 | hybrid key agreement recommended now: `SecP256r1MLKEM768` and `SecP384r1MLKEM1024` under RFC 10024 [[R14]](references.html#r14), with `X25519MLKEM768` usable |
+| European Union | Commission Recommendation [[R6]](references.html#r6), roadmap [[R7]](references.html#r7) and the joint statement of 18 member states [[R8]](references.html#r8) | Apr 2024, Jun 2025, Jan 2025 | a coordinated Member State timetable, with the joint statement carrying no legal force |
+| Sweden | NCSC recommendations [[R9]](references.html#r9) | 2026 | two deadlines, 2030 and 2035, split by sensitivity |
+| Hong Kong | Quantum Preparedness of Hong Kong's Banking Sector [[R10]](references.html#r10) | Jul 2026 | transition for the banking sector between 2030 and 2035 |
+| Singapore | Quantum-Safe Migration Handbook [[R11]](references.html#r11) | 2026 | critical information infrastructure: migration plan to the regulator by 31 March 2027, new procurement from 1 January 2028, completion by 31 December 2031 |
 
 Deadlines cluster on 2030 and 2035, with two exceptions: Singapore's 2027 to 2031 sequence for
 critical infrastructure, and the US federal phases that start in 2026. Most of them bind a
@@ -241,7 +241,7 @@ the weaker link, so most sections keep an RSA-4096 path while adding ML-DSA or M
 ## Running it as a programme
 
 Cryptographic migration is an inventory problem first, an architecture problem second and a
-procurement problem third. No tool on this page does the middle or the last one for you.
+procurement problem third [[R20]](references.html#r20). No tool on this page does the middle or the last one for you.
 
 | stage | what it means | already here | only you can do |
 |-------|---------------|--------------|-----------------|
@@ -567,7 +567,7 @@ gpg --show-keys --with-colons /etc/apt/trusted.gpg.d/*.asc | awk -F: '/^pub:/ {p
 ```
 
 For firmware and bootloaders the post-quantum option that ships today is a stateful hash-based
-signature: LMS, HSS, XMSS or XMSS-MT over SHA-256 or SHAKE256, as allowed by NIST SP 800-208 and
+signature: LMS, HSS, XMSS or XMSS-MT over SHA-256 or SHAKE256, as allowed by NIST SP 800-208 [[R13]](references.html#r13) and
 named in CNSA 2.0 for firmware. Statefulness is the catch. The key carries a counter that must
 never repeat and must never be restored from a backup, so the signer belongs in an HSM or a
 process with a durable counter.
@@ -601,7 +601,7 @@ that `tpm2_quote` succeeds.
 **Change.** Pin the CA in the client profile and prefer ECDSA where both ends support it.
 WireGuard is unaffected by this hypothesis, since it uses Curve25519 and ChaCha20.
 
-For IPsec, the symmetric hedge is a post-quantum preshared key (RFC 8784), which mixes a 256-bit
+For IPsec, the symmetric hedge is a post-quantum preshared key (RFC 8784) [[R15]](references.html#r15), which mixes a 256-bit
 secret into IKEv2 alongside the classical key exchange. It buys confidentiality against a future
 decryption, not authentication: the peer certificate is still classical. A shared secret written
 into a config file is only as good as the config management around it.
@@ -654,7 +654,7 @@ Pick by primitive, not by language.
 
 | stack | use | gives you | check |
 |-------|-----|-----------|-------|
-| C, general | OpenSSL 3.5 or later | ML-KEM, ML-DSA, SLH-DSA | `openssl list -kem-algorithms` |
+| C, general | OpenSSL 3.5 or later | ML-KEM [[R12]](references.html#r12), ML-DSA, SLH-DSA | `openssl list -kem-algorithms` |
 | C, TLS | BoringSSL or aws-lc | `X25519MLKEM768` | build version |
 | Rust | rustls with `aws-lc-rs` | hybrid KEX by default | provider in use |
 | Go | 1.24 or later | `crypto/mlkem`, hybrid group | `go version` |

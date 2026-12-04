@@ -72,6 +72,10 @@ credential-audit/     Your own keys and tokens
   audit_oauth.py        opaque + JWT bearer tokens, OIDC provider metadata
   audit_x509.py         live TLS chains, every link in the chain
 
+site/                  the findings site
+  references.json       every external claim, with what it informs
+  build.py              renders the pages from the data and the markdown
+
 scripts/refresh.sh    inventory + measure what is due + summarise + commit
 reports/              cross-cutting generated reports
 ```

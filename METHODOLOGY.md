@@ -7,7 +7,7 @@ this document explains the choices and, more importantly, the limits.
 
 ## 1. Trust store
 
-**Source.** `https://curl.se/ca/cacert.pem`, the bundle curl actually ships, derived
+**Source.** `https://curl.se/ca/cacert.pem` [[R21]](references.html#r21), the bundle curl actually ships, derived
 from Mozilla's root program. `--bundle PATH` measures a local store instead
 (`/etc/ssl/certs/ca-certificates.crt` on Debian-like systems).
 
