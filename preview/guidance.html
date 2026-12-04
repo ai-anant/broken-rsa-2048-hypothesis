@@ -32,6 +32,7 @@ names what you need, and the catalogue at the end says where to get it.</p>
 <li><a href="#no-upgrade-path-yet-as-of-3-december-2026">No upgrade path yet, as of 3 December 2026</a></li>
 <li><a href="#what-governments-require">What governments require</a></li>
 <li><a href="#watchlist">Watchlist</a></li>
+<li><a href="#what-the-edges-have-now-committed-to">What the edges have now committed to</a></li>
 <li><a href="#how-to-prioritise">How to prioritise</a></li>
 <li><a href="#running-it-as-a-programme">Running it as a programme</a></li>
 <li><a href="#openssh">OpenSSH</a></li>
@@ -386,6 +387,25 @@ than a national strategy and usually arrives earlier.</p>
 </tr>
 </tbody>
 </table>
+<h2 id="what-the-edges-have-now-committed-to">What the edges have now committed to</h2>
+<p>Two posts, both dated 3 December 2026, from companies that set the pace for the rest of the web.</p>
+<p><strong>Chrome.</strong> From 15 March 2027, Chrome intends to stop trusting CA keys that use ECDSA P-256
+(secp256r1) <a href="references.html#r23">[R23]</a>. A site whose chain includes such a CA key needs a new
+certificate from a CA that does not, and after that date Chrome shows a full-page interstitial.
+The post also advises operators to move their own server keys off ECDSA P-256 and to adopt
+<code>X25519MLKEM768</code>.</p>
+<p>That is a trust-store decision with a date, not a claim that P-256 is broken. It does give
+scenario 2 a calendar entry a year earlier than the first government deadline in the watchlist,
+and it moves first against the curve many organisations chose as their hedge against RSA.</p>
+<p><strong>Cloudflare.</strong> They had planned to be fully post-quantum by 2029 and are pulling that to 2027,
+described as moving every system that depends on RSA or elliptic curve cryptography to
+post-quantum, two years sooner <a href="references.html#r24">[R24]</a>. 73% of browser-generated connections
+to their network are already post-quantum encrypted, and the remainder is authentication. Their
+framing matches this site's: encryption was upgraded first, and authentication is the hard half.</p>
+<p><strong>What to take from it.</strong> Neither post claims a break in either primitive. Both respond to the
+same advisory this site was built around, and both now carry dates. If you plan against S2, the
+question is no longer only what a cryptanalytic advance would do, but which of your chains would
+fail a browser check on 15 March 2027.</p>
 <h2 id="how-to-prioritise">How to prioritise</h2>
 <p>Rank by what an attacker gains, not by how easy the fix is.</p>
 <table>
@@ -993,5 +1013,5 @@ once. The validation command for each surface runs in CI against the deployed se
 </tbody>
 </table></div></main>
 <footer><div class="wrap">
-Data captured 2026-12-03 and 2026-12-04. Page built 2026-12-04 03:50 UTC. Sources: curl's bundle, Certificate Transparency, DNS, OIDC discovery and live TLS chains. Every number traces to a commit. A dependency map, not a claim that RSA-2048 is broken.
+Data captured 2026-12-03 and 2026-12-04. Page built 2026-12-04 07:11 UTC. Sources: curl's bundle, Certificate Transparency, DNS, OIDC discovery and live TLS chains. Every number traces to a commit. A dependency map, not a claim that RSA-2048 is broken.
 </div></footer></body></html>
