@@ -1,6 +1,7 @@
 # Guidance
 
-This page lists configuration changes that reduce RSA-2048 exposure in systems you run,
+This page lists configuration changes that reduce classical public-key exposure, RSA and
+elliptic curves, in systems you run,
 and the commands that prove the change took effect. It moves an estate closer to a
 PQC-compliant posture. It is not a compliance checklist and does not claim completeness.
 
