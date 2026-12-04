@@ -1,31 +1,31 @@
 # RSA-2048 dependency surface — measured rows
 
-Generated 2026-12-03 08:15 UTC. Map and reasoning: [surface/SURFACE.md](../surface/SURFACE.md).
+Generated 2026-12-04 00:02 UTC. Map and reasoning: [surface/SURFACE.md](../surface/SURFACE.md).
 
 ## TLS fleet
 
-- domains requested: 300, reachable: 209, failed: 91
-- **122 (58.4%) serve a chain containing RSA≤2048**
-- leaf only: 30 · via intermediate: 86 · via root: 19
-- protocols: {'TLSv1.3': 184, 'TLSv1.2': 25}
+- domains requested: 300, reachable: 191, failed: 109
+- **113 (59.2%) serve a chain containing RSA≤2048**
+- leaf only: 30 · via intermediate: 77 · via root: 18
+- protocols: {'TLSv1.3': 170, 'TLSv1.2': 21}
 
 | domain | weak links | chain |
 |--------|-----------|-------|
-| microsoft.com | leaf, root | RSA-2048 → RSA-4096 → RSA-4096 → RSA-2048 |
-| facebook.com | intermediate | EC-256 → RSA-2048 |
 | fbcdn.net | leaf, intermediate | RSA-2048 → RSA-2048 |
+| microsoft.com | leaf, root | RSA-2048 → RSA-4096 → RSA-4096 → RSA-2048 |
 | amazonaws.com | leaf, intermediate, intermediate | RSA-2048 → RSA-2048 → RSA-2048 |
-| instagram.com | intermediate | EC-256 → RSA-2048 |
-| twitter.com | leaf, intermediate | RSA-2048 → RSA-2048 → RSA-4096 |
 | linkedin.com | leaf, intermediate, root | RSA-2048 → RSA-2048 → RSA-2048 |
-| appsflyersdk.com | leaf, intermediate, intermediate | RSA-2048 → RSA-2048 → RSA-2048 |
-| office.com | leaf | RSA-2048 → RSA-4096 → RSA-4096 |
+| twitter.com | leaf, intermediate | RSA-2048 → RSA-2048 → RSA-4096 |
 | googlevideo.com | leaf, intermediate | RSA-2048 → RSA-2048 → RSA-4096 |
-| sharepoint.com | leaf | RSA-2048 → RSA-4096 → RSA-4096 |
-| live.com | leaf | RSA-2048 → RSA-4096 → RSA-4096 |
-| amazon.com | leaf, intermediate, intermediate | RSA-2048 → RSA-2048 → RSA-2048 |
+| appsflyersdk.com | leaf, intermediate, intermediate | RSA-2048 → RSA-2048 → RSA-2048 |
 | azure.com | leaf | RSA-2048 → RSA-4096 → RSA-4096 |
+| mail.ru | leaf, intermediate | RSA-2048 → RSA-2048 → RSA-4096 |
+| office.com | leaf | RSA-2048 → RSA-4096 → RSA-4096 |
+| live.com | leaf | RSA-2048 → RSA-4096 → RSA-4096 |
+| sharepoint.com | leaf | RSA-2048 → RSA-4096 → RSA-4096 |
+| amazon.com | leaf, intermediate, intermediate | RSA-2048 → RSA-2048 → RSA-2048 |
 | cloud.microsoft | leaf | RSA-2048 → RSA-4096 → RSA-4096 |
+| triplinkintl.com | leaf | RSA-2048 → RSA-3072 → RSA-4096 → RSA-4096 |
 
 ## DNSSEC
 
