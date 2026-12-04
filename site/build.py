@@ -480,6 +480,15 @@ or: 257 3 8 AwEAAaz/tAm8…   (a DNSKEY rdata line)"></textarea>
         (out / "check.html").read_text().replace("</body>", f'<script src="{js_name}"></script></body>')
     )
 
+    # A committed preview directory (a review build) ships alongside the live pages.
+    # Delete preview/ and this block once the branch under review has been merged.
+    preview_dir = ROOT / "preview"
+    if preview_dir.is_dir():
+        target = out / "preview"
+        if target.exists():
+            shutil.rmtree(target)
+        shutil.copytree(preview_dir, target)
+
     # ---------- gate: no absolute-root links ----------
     bad = []
     for f in out.glob("*.html"):
