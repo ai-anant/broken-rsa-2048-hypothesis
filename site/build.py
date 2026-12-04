@@ -138,9 +138,14 @@ def md(path: Path) -> str:
     # Send them to the repository instead of shipping a 404.
     base = path.parent.resolve()
 
+    site_pages = {href for href, _ in NAV}
+
     def rewrite(m: re.Match) -> str:
         target = m.group(1)
         if target.startswith(("http://", "https://", "#", "mailto:")):
+            return m.group(0)
+        # a link to another page of this site stays internal
+        if target.split("#")[0] in site_pages:
             return m.group(0)
         anchor = ""
         if "#" in target:
