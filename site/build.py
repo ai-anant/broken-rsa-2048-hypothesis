@@ -180,6 +180,10 @@ def build(out: Path, generated: str) -> None:
     counted_children = sum(len(v.get("children", [])) for v in ok)
     truncated = sum(1 for v in ok if v.get("children_truncated"))
     counts = inv.get("counts", {})
+    ec_list = sorted(
+        [c for c in inv.get("cas", []) if str(c.get("key_algorithm", "")).startswith("EC")],
+        key=lambda c: ("secp256" not in c["key_algorithm"], c["subject"]),
+    )
     ec_cas = sum(1 for c in inv.get("cas", []) if str(c.get("key_algorithm", "")).startswith("EC"))
     ec_zone_names = [z["zone"] for z in dns.get("zones", [])
                      if any("ECDSA" in k["algorithm"] or "ED25519" in k["algorithm"] for k in z["keys"])]
@@ -303,18 +307,37 @@ listed them, and the surfaces with no upgrade path at all are dated and listed s
         )
     unresolved_rows = "".join(f"<li>{html.escape(v.get('subject', '?'))}: {html.escape((v.get('error') or v.get('status') or ''))}</li>"
                               for v in unresolved)
+    ec_rows = "".join(
+        "<tr><td>%s</td><td>%s</td><td>%s</td><td>%s</td></tr>" % (
+            html.escape(c["subject"]),
+            html.escape(c["key_algorithm"].replace("EC (", "").rstrip(")")),
+            c["not_after"][:10],
+            '<span class="pill">Chrome distrusts as CA key from 2027-03-15</span>'
+            if "secp256r1" in c["key_algorithm"] else "",
+        )
+        for c in ec_list
+    )
     body = f"""
 <h1>Certificate Authorities</h1>
-<p class=lede>{counts.get('rsa_affected', 0)} of {counts.get('total_unique', 0)} certificates in curl's bundle use RSA-2048 and {ec_cas} use elliptic curves. {len(ok)} RSA-2048 roots resolved and verified against crt.sh; the EC roots are inventoried but not yet measured for issuance.</p>
+<p class=lede>{counts.get('rsa_affected', 0)} of {counts.get('total_unique', 0)} certificates in curl's bundle use RSA-2048 and {ec_cas} use elliptic curves. {len(ok)} RSA-2048 roots resolved and verified against crt.sh. The {ec_cas} elliptic-curve roots are listed below with key facts, but their issuance is not measured yet.</p>
 
 <div class=grid>
  <div class=card><div class=n>{fmt(direct)}</div><div class=l>signed directly</div></div>
  <div class=card><div class=n>{fmt(subtree)}</div><div class=l>including {counted_children} child CAs</div></div>
  <div class=card><div class=n>{truncated}</div><div class=l>roots where the child cap bit, so the subtree is a floor</div></div>
+ <div class="card hot"><div class=n>{ec_cas}/{counts.get('total_unique', 0)}</div><div class=l>elliptic-curve roots (scenario 2), 3 of them P-256</div></div>
 </div>
 
 <table><thead><tr><th>CA</th><th>key</th><th class=num>child CAs</th><th class=num>direct</th>
 <th class=num>via children</th><th class=num>subtree</th><th></th></tr></thead><tbody>{rows}</tbody></table>
+
+<h2>Elliptic-curve CAs</h2>
+<p>These are the scenario 2 roots. Issuance behind them has not been measured with crt.sh, so the
+table carries identity and key facts rather than a certificate count. The three P-256 roots are
+the ones Chrome stops trusting as CA keys from 15 March 2027.</p>
+<table><thead><tr><th>CA</th><th>curve</th><th>not after</th><th>note</th></tr></thead><tbody>
+{ec_rows}
+</tbody></table>
 
 <h2>Unresolved</h2>
 <p>Names are not unique and crt.sh has no CA record for every key. These stay unverified.</p>
