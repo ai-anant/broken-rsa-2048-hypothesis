@@ -256,6 +256,41 @@ same advisory this site was built around, and both now carry dates. If you plan 
 question is no longer only what a cryptanalytic advance would do, but which of your chains would
 fail a browser check on 15 March 2027.
 
+## Where else P-256 sits, and who can set a date
+
+The web can move on a browser announcement because a root programme exists, certificates renew
+automatically and every browser already accepts P-384. Almost nowhere else has those three
+things. This inventory follows a survey of the non-web systems [[R25]](references.html#r25).
+
+| system | P-256 today | who can set a date | how the key gets replaced |
+|--------|-------------|--------------------|---------------------------|
+| Web certificates | 24% of unexpired certificates chain to a P-256 CA | Chrome's root programme, 15 March 2027 | automatic renewal; more than 99% expire before the date |
+| Login tokens | most are RSA; ES256 where EC | each site for itself | rotate the key, but every verifier's algorithm allowlist must change first |
+| Caller ID (STIR/SHAKEN) | 16 of 19 trusted roots, ES256 tokens | the FCC and the policy administrator | a 2025 revision added P-384 to carrier certificates; carriers must handle a second token algorithm |
+| Mobile driving licences | 21 of 24 unexpired roots | each state | stage a new root, then reissue every licence and update every reader in the field |
+| PIV employee badges | P-256 on the elliptic-curve cards | the issuing agency | new cards on the reissue cycle, measured in years |
+| Passkeys and security keys | ES256 by default; YubiKeys on firmware 5.6 add P-384 | each website | users must register again, one site at a time; there is no root programme |
+| Device boot keys | P-256 on parts such as the ESP32-H2 | the manufacturer | shipped devices can take a new key, not a new algorithm |
+| DNS root | RSA today, P-256 planned | ICANN and IANA | a P-256 key generation is scheduled for 30 April 2027, with the RSA key retired in 2029 under the plan |
+
+Three things follow from the table.
+
+The closer a key is to signing for everything, the more it is worth attacking, which is why
+Chrome started with CA keys and left subscriber keys alone "at this time". That is also why the
+systems above with long-lived state or manufacturer roots are the ones with the least room to
+move quickly.
+
+Most of them have no authority that can set a date. Passkeys depend on every website adding an
+algorithm and every user re-enrolling. A shipped device on P-256 cannot change algorithm at all.
+
+And the DNS root, the strongest single argument for staying on RSA this year, is scheduled to
+become a P-256 dependency in 2027. That is a scenario flip worth tracking: the root moves from
+scenario 1 to scenario 2 under a plan written before the Chrome announcement.
+
+None of the sources behind this section says what the attack on P-256 is. Chrome named the curve
+and a date; NIST's statement of 3 December named no curve at all and said a faster retirement
+timeline is coming. Treat the dates as real and the reason as unpublished.
+
 ## How to prioritise
 
 Rank by what an attacker gains, not by how easy the fix is.

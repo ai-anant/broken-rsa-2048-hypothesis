@@ -92,6 +92,10 @@ trusts the issuer. No password, no session, no phishing.
 | Qualified e-signatures (eIDAS and similar) | legal non-repudiation | forged signed documents that verify | reasoned |
 | 3-D Secure / EMV scheme keys | some scheme and acquirer signing keys | depends on scheme; card-present EMV is mostly symmetric | reasoned |
 | Git commit / tag signing (GPG) | provenance of source | forged releases, poisoned tags | reasoned |
+| Caller ID (STIR/SHAKEN) | caller identity tokens, carrier certificates | spoofed calls that pass verification | measured elsewhere: 16 of 19 roots on P-256 |
+| Mobile driving licences | state-issued identity attestations | forged licences that verify on a reader | measured elsewhere: 21 of 24 roots on P-256 |
+| Passkeys / WebAuthn | per-site login credentials | sign-in as the user without their device | reasoned: ES256 is the default |
+| PIV badges | employee logon certificates | physical and logical access as the employee | reasoned |
 | SSH user and host keys | server identity, deploy access | MITM on first connect; forged host keys in `known_hosts`? no, pinned keys survive | measured per estate by `credential-audit/audit_ssh.py` |
 
 ## 3. Explicitly not affected

@@ -91,6 +91,13 @@ and is exposed either way.
 | Code signing | RSA-signed artefacts | EC-signed artefacts | breaks |
 | Firmware | RSA signing keys | EC signing keys | breaks |
 
+## One scenario flip to watch
+
+The DNS root is signed with RSA today, which puts it in S1. Under ICANN's February 2026 proposal
+its next key will be ECDSA P-256, with generation scheduled for 30 April 2027 and the RSA key
+retired in 2029. If that happens, the root moves from S1 to S2. Measuring which scenario a system
+is in has an expiry date, which is why this site dates its registers.
+
 ## What would change the conclusion
 
 - A published factorisation, a published elliptic-curve result, a reproducible demonstration, or

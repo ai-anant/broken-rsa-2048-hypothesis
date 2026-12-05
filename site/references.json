@@ -214,5 +214,14 @@
   "date": "3 Dec 2026",
   "url": "https://blog.cloudflare.com/project-quantum-leap",
   "used": "The pull-in from 2029 to 2027, the 73% figure for post-quantum connections, and the framing that encryption moved first and authentication is the remainder."
+ },
+ {
+  "id": "r25",
+  "group": "Community analysis",
+  "title": "Where else does P-256 live?",
+  "publisher": "Unmitigated Risk",
+  "date": "4 Dec 2026",
+  "url": "https://unmitigatedrisk.com/2026/12/where-else-does-p-256-live/",
+  "used": "The non-web inventory of P-256: caller ID roots, mobile driving licences, PIV badges, passkeys, device boot keys, and the plan for a P-256 key in the DNS root from April 2027."
  }
 ]
