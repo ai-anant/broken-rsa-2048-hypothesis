@@ -33,6 +33,7 @@ names what you need, and the catalogue at the end says where to get it.</p>
 <li><a href="#what-governments-require">What governments require</a></li>
 <li><a href="#watchlist">Watchlist</a></li>
 <li><a href="#what-the-edges-have-now-committed-to">What the edges have now committed to</a></li>
+<li><a href="#where-else-p-256-sits-and-who-can-set-a-date">Where else P-256 sits, and who can set a date</a></li>
 <li><a href="#how-to-prioritise">How to prioritise</a></li>
 <li><a href="#running-it-as-a-programme">Running it as a programme</a></li>
 <li><a href="#openssh">OpenSSH</a></li>
@@ -406,6 +407,83 @@ framing matches this site's: encryption was upgraded first, and authentication i
 same advisory this site was built around, and both now carry dates. If you plan against S2, the
 question is no longer only what a cryptanalytic advance would do, but which of your chains would
 fail a browser check on 15 March 2027.</p>
+<h2 id="where-else-p-256-sits-and-who-can-set-a-date">Where else P-256 sits, and who can set a date</h2>
+<p>The web can move on a browser announcement because a root programme exists, certificates renew
+automatically and every browser already accepts P-384. Almost nowhere else has those three
+things. This inventory follows a survey of the non-web systems <a href="references.html#r25">[R25]</a>.</p>
+<table>
+<thead>
+<tr>
+<th>system</th>
+<th>P-256 today</th>
+<th>who can set a date</th>
+<th>how the key gets replaced</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Web certificates</td>
+<td>24% of unexpired certificates chain to a P-256 CA</td>
+<td>Chrome's root programme, 15 March 2027</td>
+<td>automatic renewal; more than 99% expire before the date</td>
+</tr>
+<tr>
+<td>Login tokens</td>
+<td>most are RSA; ES256 where EC</td>
+<td>each site for itself</td>
+<td>rotate the key, but every verifier's algorithm allowlist must change first</td>
+</tr>
+<tr>
+<td>Caller ID (STIR/SHAKEN)</td>
+<td>16 of 19 trusted roots, ES256 tokens</td>
+<td>the FCC and the policy administrator</td>
+<td>a 2025 revision added P-384 to carrier certificates; carriers must handle a second token algorithm</td>
+</tr>
+<tr>
+<td>Mobile driving licences</td>
+<td>21 of 24 unexpired roots</td>
+<td>each state</td>
+<td>stage a new root, then reissue every licence and update every reader in the field</td>
+</tr>
+<tr>
+<td>PIV employee badges</td>
+<td>P-256 on the elliptic-curve cards</td>
+<td>the issuing agency</td>
+<td>new cards on the reissue cycle, measured in years</td>
+</tr>
+<tr>
+<td>Passkeys and security keys</td>
+<td>ES256 by default; YubiKeys on firmware 5.6 add P-384</td>
+<td>each website</td>
+<td>users must register again, one site at a time; there is no root programme</td>
+</tr>
+<tr>
+<td>Device boot keys</td>
+<td>P-256 on parts such as the ESP32-H2</td>
+<td>the manufacturer</td>
+<td>shipped devices can take a new key, not a new algorithm</td>
+</tr>
+<tr>
+<td>DNS root</td>
+<td>RSA today, P-256 planned</td>
+<td>ICANN and IANA</td>
+<td>a P-256 key generation is scheduled for 30 April 2027, with the RSA key retired in 2029 under the plan</td>
+</tr>
+</tbody>
+</table>
+<p>Three things follow from the table.</p>
+<p>The closer a key is to signing for everything, the more it is worth attacking, which is why
+Chrome started with CA keys and left subscriber keys alone "at this time". That is also why the
+systems above with long-lived state or manufacturer roots are the ones with the least room to
+move quickly.</p>
+<p>Most of them have no authority that can set a date. Passkeys depend on every website adding an
+algorithm and every user re-enrolling. A shipped device on P-256 cannot change algorithm at all.</p>
+<p>And the DNS root, the strongest single argument for staying on RSA this year, is scheduled to
+become a P-256 dependency in 2027. That is a scenario flip worth tracking: the root moves from
+scenario 1 to scenario 2 under a plan written before the Chrome announcement.</p>
+<p>None of the sources behind this section says what the attack on P-256 is. Chrome named the curve
+and a date; NIST's statement of 3 December named no curve at all and said a faster retirement
+timeline is coming. Treat the dates as real and the reason as unpublished.</p>
 <h2 id="how-to-prioritise">How to prioritise</h2>
 <p>Rank by what an attacker gains, not by how easy the fix is.</p>
 <table>
@@ -1013,5 +1091,5 @@ once. The validation command for each surface runs in CI against the deployed se
 </tbody>
 </table></div></main>
 <footer><div class="wrap">
-Data captured 2026-12-03 and 2026-12-04. Page built 2026-12-04 07:29 UTC. Sources: curl's bundle, Certificate Transparency, DNS, OIDC discovery and live TLS chains. Every number traces to a commit. A dependency map, not a claim that RSA-2048 is broken.
+Data captured 2026-12-03 and 2026-12-04. Page built 2026-12-05 08:11 UTC. Sources: curl's bundle, Certificate Transparency, DNS, OIDC discovery and live TLS chains. Every number traces to a commit. A dependency map, not a claim that RSA-2048 is broken.
 </div></footer></body></html>
