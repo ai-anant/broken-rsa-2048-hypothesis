@@ -397,6 +397,11 @@ the ones Chrome stops trusting as CA keys from 15 March 2027.</p>
 <p class=pill>requested {tls.get('domains_requested', 0)} · unreachable {tls.get('domains_failed', 0)}</p>
 <p><a href="https://github.com/ai-anant/broken-rsa-2048-hypothesis/blob/main/reports/surface.md">Every domain</a></p>
 
+<h2>P-256 outside the web</h2>
+<p>Several systems carry P-256 with no browser root programme to set a date for them: caller ID,
+mobile driving licences, PIV badges, passkeys and device boot keys. They are inventoried with
+their replacement paths in <a href="guidance.html#where-else-p-256-sits-and-who-can-set-a-date">Guidance</a>.</p>
+
 <h2>Not measured yet</h2>
 <p>Code signing, package repository keys, UEFI, TPM, IPsec, EAP-TLS, PKINIT, smart cards and document signatures. The map is <a href="https://github.com/ai-anant/broken-rsa-2048-hypothesis/blob/main/surface/SURFACE.md">SURFACE.md</a>.</p>
 """
