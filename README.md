@@ -4,6 +4,11 @@
 
 **Live findings: https://ai-anant.github.io/broken-rsa-2048-hypothesis/**
 
+> **This project has widened.** The RSA and elliptic-curve hypothesis now lives at
+> [ai-anant/what-if-classic-ciphers-broke](https://github.com/ai-anant/what-if-classic-ciphers-broke),
+> published at https://ai-anant.github.io/what-if-classic-ciphers-broke/. This repository remains
+> as the RSA-2048 record.
+
 Not a thought experiment about factoring. A measurement: which parts of the public
 key infrastructure we all rely on today still have a 2048-bit RSA key in the trust
 path, and how much is still valid behind it.

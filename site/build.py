@@ -79,6 +79,8 @@ border:1px solid var(--line);color:var(--dim)}
 border-radius:0 8px 8px 0;color:var(--dim);margin:18px 0}
 footer{border-top:1px solid var(--line);color:var(--dim);font-size:13px;padding:26px 0}
 details{margin:10px 0}summary{cursor:pointer;color:var(--dim)}
+.moved{background:#3a2f10;color:#f0b429;border-bottom:1px solid #4a3a12;padding:9px 16px;font:13px/1.45 ui-sans-serif,system-ui,sans-serif;text-align:center}
+.moved a{color:#f0b429;text-decoration:underline}
 .cites{padding-left:22px}.cites li{margin-bottom:16px}.cites a{font-weight:600}
 textarea{width:100%;min-height:190px;background:#0e141c;color:var(--fg);border:1px solid var(--line);
 border-radius:10px;padding:14px;font:13px ui-monospace,SFMono-Regular,Menlo,monospace;resize:vertical}
@@ -126,6 +128,7 @@ def page(title: str, body: str, active: str, generated: str, data_dates: str = "
 <title>{html.escape(title)} · broken-rsa-2048-hypothesis</title>
 <link rel="stylesheet" href="style.css">
 {ANALYTICS}</head><body>
+<div class=moved>This study has widened. The new project covers RSA and elliptic curves together, and lives at <a href="https://ai-anant.github.io/what-if-classic-ciphers-broke/">what-if-classic-ciphers-broke</a>. This site remains as the RSA-2048 record.</div>
 <header><div class="wrap">
 <div class="brand">broken<span>-</span>rsa<span>-</span>2048</div>
 <nav>{nav}</nav>
@@ -487,15 +490,6 @@ or: 257 3 8 AwEAAaz/tAm8…   (a DNSKEY rdata line)"></textarea>
     (out / "check.html").write_text(
         (out / "check.html").read_text().replace("</body>", f'<script src="{js_name}"></script></body>')
     )
-
-    # A committed preview directory (a review build) ships alongside the live pages.
-    # Delete preview/ and this block once the branch under review has been merged.
-    preview_dir = ROOT / "preview"
-    if preview_dir.is_dir():
-        target = out / "preview"
-        if target.exists():
-            shutil.rmtree(target)
-        shutil.copytree(preview_dir, target)
 
     # ---------- gate: no absolute-root links ----------
     bad = []
