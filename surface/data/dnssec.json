@@ -1,6 +1,6 @@
 {
   "schema": "dnssec-audit/v1",
-  "generated_at": "2026-12-03T23:59:17+00:00",
+  "generated_at": "2026-12-07T00:06:56+00:00",
   "threshold_bits": 2048,
   "zones_total": 23,
   "zones_with_rsa": 12,
@@ -326,14 +326,6 @@
     {
       "zone": "fr",
       "keys": [
-        {
-          "flags": 256,
-          "role": "ZSK",
-          "algorithm": "ECDSAP256SHA256",
-          "algorithm_id": 13,
-          "bits": 256,
-          "key_tag": null
-        },
         {
           "flags": 256,
           "role": "ZSK",
