@@ -1,31 +1,31 @@
 # RSA-2048 dependency surface — measured rows
 
-Generated 2026-12-07 17:32 UTC. Map and reasoning: [surface/SURFACE.md](../surface/SURFACE.md).
+Generated 2026-12-10 00:23 UTC. Map and reasoning: [surface/SURFACE.md](../surface/SURFACE.md).
 
 ## TLS fleet
 
-- domains requested: 300, reachable: 209, failed: 91
-- **120 (57.4%) serve a chain containing RSA≤2048**
-- leaf only: 30 · via intermediate: 84 · via root: 18
-- protocols: {'TLSv1.3': 184, 'TLSv1.2': 25}
+- domains requested: 300, reachable: 194, failed: 106
+- **115 (59.3%) serve a chain containing RSA≤2048**
+- leaf only: 29 · via intermediate: 80 · via root: 18
+- protocols: {'TLSv1.3': 173, 'TLSv1.2': 21}
 
 | domain | weak links | chain |
 |--------|-----------|-------|
+| fbcdn.net | leaf, intermediate | RSA-2048 → RSA-2048 |
 | microsoft.com | leaf, root | RSA-2048 → RSA-4096 → RSA-4096 → RSA-2048 |
 | amazonaws.com | leaf, intermediate, intermediate | RSA-2048 → RSA-2048 → RSA-2048 |
-| azure.com | leaf | RSA-2048 → RSA-4096 → RSA-4096 |
-| twitter.com | leaf, intermediate | RSA-2048 → RSA-2048 → RSA-4096 |
-| fbcdn.net | leaf, intermediate | RSA-2048 → RSA-2048 |
-| facebook.com | intermediate | EC-256 → RSA-2048 |
 | linkedin.com | leaf, intermediate, root | RSA-2048 → RSA-2048 → RSA-2048 |
+| twitter.com | leaf, intermediate | RSA-2048 → RSA-2048 → RSA-4096 |
 | appsflyersdk.com | leaf, intermediate, intermediate | RSA-2048 → RSA-2048 → RSA-2048 |
+| azure.com | leaf | RSA-2048 → RSA-4096 → RSA-4096 |
 | googlevideo.com | leaf, intermediate | RSA-2048 → RSA-2048 → RSA-4096 |
-| instagram.com | intermediate | EC-256 → RSA-2048 |
-| office.com | leaf | RSA-2048 → RSA-4096 → RSA-4096 |
+| mail.ru | leaf, intermediate | RSA-2048 → RSA-2048 → RSA-4096 |
 | sharepoint.com | leaf | RSA-2048 → RSA-4096 → RSA-4096 |
+| office.com | leaf | RSA-2048 → RSA-4096 → RSA-4096 |
 | live.com | leaf | RSA-2048 → RSA-4096 → RSA-4096 |
 | amazon.com | leaf, intermediate, intermediate | RSA-2048 → RSA-2048 → RSA-2048 |
 | cloud.microsoft | leaf | RSA-2048 → RSA-4096 → RSA-4096 |
+| whatsapp.net | intermediate | EC-256 → RSA-2048 |
 
 ## DNSSEC
 
@@ -47,11 +47,11 @@ Generated 2026-12-07 17:32 UTC. Map and reasoning: [surface/SURFACE.md](../surfa
 | fr | ZSK ECDSAP256SHA256-256, KSK ECDSAP256SHA256-256 | ok |
 | eu | ZSK RSASHA256-1024, KSK RSASHA256-2048 | high |
 | se | ZSK RSASHA256-2048, KSK RSASHA256-2048 | high |
-| ch | ZSK ECDSAP256SHA256-256, ZSK ECDSAP256SHA256-256, KSK ECDSAP256SHA256-256 | ok |
+| ch | ZSK ECDSAP256SHA256-256, ZSK ECDSAP256SHA256-256, KSK ECDSAP256SHA256-256, KSK ECDSAP256SHA256-256 | ok |
 | pl | — | medium |
 | jp | ZSK RSASHA256-1024, ZSK RSASHA256-1024, KSK RSASHA256-2048 | high |
 | au | ZSK RSASHA256-2048, ZSK RSASHA256-2048, KSK RSASHA256-2048 | high |
-| ca | ZSK ECDSAP256SHA256-256, ZSK ECDSAP256SHA256-256, KSK ECDSAP256SHA256-256 | ok |
+| ca | ZSK ECDSAP256SHA256-256, KSK ECDSAP256SHA256-256 | ok |
 | br | ZSK ECDSAP256SHA256-256, KSK ECDSAP256SHA256-256 | ok |
 | ru | ZSK RSASHA256-1024, KSK RSASHA256-2048 | high |
 | cn | ZSK RSASHA256-1024, KSK RSASHA256-2048 | high |
